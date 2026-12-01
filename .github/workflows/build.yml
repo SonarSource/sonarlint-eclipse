@@ -28,7 +28,7 @@ jobs:
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
-          version: 2025.9.12
+          version: 2026.11.14
 
       - uses: SonarSource/ci-github-actions/config-maven@v1
         env:
@@ -54,7 +54,7 @@ jobs:
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
-          version: 2025.9.12
+          version: 2026.11.14
 
       - name: Setup Maven Toolchains
         shell: bash
@@ -103,7 +103,7 @@ jobs:
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
-          version: 2025.9.12
+          version: 2026.11.14
 
       - name: Install Validate Dependencies
         shell: bash
@@ -215,7 +215,7 @@ jobs:
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
-          version: 2025.9.12
+          version: 2026.11.14
 
       - name: Select Java ${{ matrix.JAVA_VERSION }}
         run: mise use java@${{ matrix.JAVA_VERSION }}
@@ -390,7 +390,7 @@ jobs:
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
-          version: 2025.9.12
+          version: 2026.11.14
 
       - name: Install UI deps (Xvfb, metacity, ffmpeg)
         shell: bash
@@ -542,7 +542,7 @@ jobs:
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
-          version: 2025.9.12
+          version: 2026.11.14
 
       - name: Install UI deps (Xvfb, metacity, ffmpeg)
         shell: bash
@@ -689,7 +689,7 @@ jobs:
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
-          version: 2025.9.12
+          version: 2026.11.14
 
       - name: Install UI deps (Xvfb, metacity, ffmpeg)
         shell: bash
@@ -831,7 +831,7 @@ jobs:
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
-          version: 2025.9.12
+          version: 2026.11.14
 
       - name: Setup Maven Toolchains (JDK 11/17/21)
         shell: bash
