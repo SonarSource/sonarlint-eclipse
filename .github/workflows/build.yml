@@ -215,6 +215,7 @@ jobs:
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
+          export_path: "false"
           version: 2025.9.12
 
       - name: Select Java ${{ matrix.JAVA_VERSION }}
