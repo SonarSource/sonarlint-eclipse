@@ -247,6 +247,25 @@ jobs:
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 
+      - name: Use Java ${{ matrix.JAVA_VERSION }} for Maven runtime
+        shell: bash
+        env:
+          JAVA_VERSION: ${{ matrix.JAVA_VERSION }}
+        run: |
+          set -euo pipefail
+          case "$JAVA_VERSION" in
+            11 | 17 | 21) ;;
+            *) echo "Unsupported matrix Java version: $JAVA_VERSION" >&2; exit 1 ;;
+          esac
+          JAVA_HOME_SELECTED="$(mise where "java@$JAVA_VERSION")"
+          VERSION_OUTPUT="$("$JAVA_HOME_SELECTED/bin/java" -version 2>&1)"
+          case "$VERSION_OUTPUT" in
+            *"version \"$JAVA_VERSION."*) ;;
+            *) echo "Java at $JAVA_HOME_SELECTED does not report $JAVA_VERSION" >&2; exit 1 ;;
+          esac
+          echo "JAVA_HOME=$JAVA_HOME_SELECTED" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_SELECTED/bin" >> "$GITHUB_PATH"
+
       - uses: SonarSource/ci-github-actions/get-build-number@v1
 
       - uses: SonarSource/ci-github-actions/config-maven@v1
