@@ -52,7 +52,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ inputs.branch }}
 
@@ -65,7 +65,7 @@ jobs:
         run: .github/scripts/setup-maven-toolchains.sh
 
       # Resolve dependencies through Artifactory instead of hitting Maven Central directly (avoids HTTP 429)
-      - uses: SonarSource/ci-github-actions/config-maven@v1
+      - uses: SonarSource/ci-github-actions/config-maven@cc547dd4a957a8ca61723d46274df41a337de55e # v2
         env:
           CURRENT_VERSION: skip
           PROJECT_VERSION: skip
