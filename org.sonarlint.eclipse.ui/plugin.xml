@@ -17,6 +17,13 @@
     </page>
     <page
           category="org.sonarlint.eclipse.ui.preferences.SonarLintPreferencePage"
+          class="org.sonarlint.eclipse.ui.internal.preferences.LanguagesPreferencePage"
+          id="org.sonarlint.eclipse.ui.preferences.LanguagesPreferencePage"
+          name="Enabled Languages">
+          <keywordReference id="org.sonarlint.eclipse.ui.SonarLintKeyword"/>
+    </page>
+    <page
+          category="org.sonarlint.eclipse.ui.preferences.SonarLintPreferencePage"
           class="org.sonarlint.eclipse.ui.internal.properties.SonarLintExtraArgumentsPreferenceAndPropertyPage"
           id="org.sonarlint.eclipse.ui.properties.SonarExtraArgumentsPreferenceAndPropertyPage"
           name="%sonar.preference.extraProps.page.name">
