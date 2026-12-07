@@ -20,7 +20,9 @@
 package org.sonarlint.eclipse.ui.internal.preferences;
 
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
@@ -30,6 +32,8 @@ import org.eclipse.jface.preference.PreferencePage;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.GC;
+import org.eclipse.swt.graphics.Point;
+import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
@@ -54,6 +58,7 @@ import org.sonarlint.eclipse.core.internal.preferences.LanguageEnablementPrefere
 import org.sonarlint.eclipse.core.internal.utils.SonarLintUtils;
 import org.sonarlint.eclipse.ui.internal.SonarLintUiPlugin;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.PluginStatusDto;
+import org.sonarsource.sonarlint.core.rpc.protocol.common.Language;
 
 /**
  * Global preference page listing the languages this IDE can analyze. The selection applies only in standalone mode
@@ -71,10 +76,12 @@ public class LanguagesPreferencePage extends PreferencePage implements IWorkbenc
 
   private EnabledLanguagesModel model;
   private Table table;
+  private final Map<Language, Rectangle> retryBounds = new HashMap<>();
   private Color activeColor;
   private Color failedColor;
   private Color warningColor;
   private Color mutedColor;
+  private Color linkColor;
   private boolean listenerRegistered;
 
   public LanguagesPreferencePage() {
@@ -97,7 +104,7 @@ public class LanguagesPreferencePage extends PreferencePage implements IWorkbenc
     body.setLayout(layout);
 
     var hint = new Label(body, SWT.WRAP);
-    hint.setText("Check a language to analyze it. The status changes after you apply the page.");
+    hint.setText("Check a language to analyze it. The status changes after you apply the page. Retry downloads an analyzer again when installation failed.");
     var hintData = new GridData(SWT.FILL, SWT.CENTER, true, false);
     hintData.widthHint = 520;
     hint.setLayoutData(hintData);
@@ -117,6 +124,7 @@ public class LanguagesPreferencePage extends PreferencePage implements IWorkbenc
     failedColor = new Color(display, 180, 30, 30);
     warningColor = new Color(display, 153, 110, 0);
     mutedColor = display.getSystemColor(SWT.COLOR_DARK_GRAY);
+    linkColor = new Color(display, 51, 102, 204);
 
     table.addListener(SWT.EraseItem, event -> {
       if (event.index == STATUS_COLUMN) {
@@ -128,6 +136,12 @@ public class LanguagesPreferencePage extends PreferencePage implements IWorkbenc
       if (event.detail == SWT.CHECK) {
         onCheck((TableItem) event.item);
       }
+    });
+    table.addListener(SWT.MouseDown, event -> onRetryClick(event.x, event.y));
+    table.addListener(SWT.MouseMove, event -> {
+      var row = rowAt(event.x, event.y);
+      var hand = row != null && row.retry() && retryHit(row.language(), event.x, event.y);
+      table.setCursor(hand ? display.getSystemCursor(SWT.CURSOR_HAND) : null);
     });
 
     EnabledLanguagesEvents.addListener(this);
@@ -183,6 +197,7 @@ public class LanguagesPreferencePage extends PreferencePage implements IWorkbenc
     disposeColor(activeColor);
     disposeColor(failedColor);
     disposeColor(warningColor);
+    disposeColor(linkColor);
     super.dispose();
   }
 
@@ -226,6 +241,7 @@ public class LanguagesPreferencePage extends PreferencePage implements IWorkbenc
     }
     table.setRedraw(false);
     table.removeAll();
+    retryBounds.clear();
     for (var row : model.rows()) {
       var item = new TableItem(table, SWT.NONE);
       item.setData(row);
@@ -255,6 +271,23 @@ public class LanguagesPreferencePage extends PreferencePage implements IWorkbenc
     }
   }
 
+  private void onRetryClick(int x, int y) {
+    var row = rowAt(x, y);
+    if (row == null || !row.retry() || !retryHit(row.language(), x, y)) {
+      return;
+    }
+    var language = row.language();
+    var job = new Job("Retry SonarQube analyzer download") {
+      @Override
+      protected IStatus run(IProgressMonitor monitor) {
+        SonarLintBackendService.get().retryLanguageDownload(language);
+        return Status.OK_STATUS;
+      }
+    };
+    job.setSystem(true);
+    job.schedule();
+  }
+
   private void paintStatus(Event event) {
     if (event.index != STATUS_COLUMN) {
       return;
@@ -280,11 +313,36 @@ public class LanguagesPreferencePage extends PreferencePage implements IWorkbenc
     x += CHIP_SIZE + CHIP_GAP;
     gc.setForeground(base);
     gc.drawString(row.statusLabel(), x, textY, true);
+    x += stringWidth(gc, row.statusLabel());
     if (row.pending() != null) {
       var suffix = " " + row.pending().suffix();
       gc.setForeground(selected ? base : pendingColor(row.pending()));
-      gc.drawString(suffix, x + stringWidth(gc, row.statusLabel()), textY, true);
+      gc.drawString(suffix, x, textY, true);
+      x += stringWidth(gc, suffix);
     }
+    retryBounds.remove(row.language());
+    if (row.retry()) {
+      x += 8;
+      var retry = EnabledLanguagesModel.RETRY;
+      gc.setForeground(selected ? base : linkColor);
+      gc.drawString(retry, x, textY, true);
+      retryBounds.put(row.language(), new Rectangle(x, event.y, stringWidth(gc, retry), event.height));
+    }
+  }
+
+  @Nullable
+  private Row rowAt(int x, int y) {
+    var item = table.getItem(new Point(x, y));
+    if (item == null) {
+      return null;
+    }
+    var data = item.getData();
+    return data instanceof Row ? (Row) data : null;
+  }
+
+  private boolean retryHit(Language language, int x, int y) {
+    var bounds = retryBounds.get(language);
+    return bounds != null && bounds.contains(x, y);
   }
 
   private Color color(Tone tone) {
@@ -311,6 +369,9 @@ public class LanguagesPreferencePage extends PreferencePage implements IWorkbenc
     var text = row.statusLabel();
     if (row.pending() != null) {
       text = text + " " + row.pending().suffix();
+    }
+    if (row.retry()) {
+      text = text + " " + EnabledLanguagesModel.RETRY;
     }
     return text;
   }
