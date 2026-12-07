@@ -27,7 +27,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -231,12 +230,6 @@ public class SonarLintBackendService {
           var embeddedPluginPaths = PluginPathHelper.getEmbeddedPluginPaths();
           embeddedPluginPaths.stream().forEach(p -> SonarLintLogger.get().debug("  - " + p));
 
-          Map<String, Path> embeddedPlugins = new HashMap<>();
-          addEmbeddedPlugin(embeddedPlugins, "javascript", PluginPathHelper.findEmbeddedJsPlugin());
-          addEmbeddedPlugin(embeddedPlugins, "web", PluginPathHelper.findEmbeddedHtmlPlugin());
-          addEmbeddedPlugin(embeddedPlugins, "xml", PluginPathHelper.findEmbeddedXmlPlugin());
-          addEmbeddedPlugin(embeddedPlugins, "text", PluginPathHelper.findEmbeddedSecretsPlugin());
-
           var sqConnections = ConnectionSynchronizer.buildSqConnectionDtos();
           var scConnections = ConnectionSynchronizer.buildScConnectionDtos();
 
@@ -253,7 +246,8 @@ public class SonarLintBackendService {
             StoragePathManager.getStorageDir(),
             StoragePathManager.getDefaultWorkDir(),
             Set.copyOf(embeddedPluginPaths),
-            embeddedPlugins,
+            // Only Java stays embedded, through embeddedPluginPaths: there are no connected-mode embedded analyzers to override.
+            Map.of(),
             SonarLintUtils.getStandaloneEnabledLanguages().stream().map(l -> Language.valueOf(l.name())).collect(Collectors.toSet()),
             SonarLintUtils.getConnectedEnabledLanguages().stream().map(l -> Language.valueOf(l.name())).collect(Collectors.toSet()),
             null,
@@ -410,12 +404,6 @@ public class SonarLintBackendService {
           sonarQubeCloudAuUrl == null ? null : URI.create(sonarQubeCloudAuUrl),
           sonarQubeCloudAuApiUrl == null ? null : URI.create(sonarQubeCloudAuApiUrl),
           sonarQubeCloudAuWebSocketUrl == null ? null : URI.create(sonarQubeCloudAuWebSocketUrl))));
-  }
-
-  private static void addEmbeddedPlugin(Map<String, Path> embeddedPlugins, String key, @Nullable Path path) {
-    if (path != null) {
-      embeddedPlugins.put(key, path);
-    }
   }
 
   @Nullable
