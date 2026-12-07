@@ -27,6 +27,7 @@ import org.junit.Test;
 import org.osgi.service.prefs.BackingStoreException;
 import org.sonarlint.eclipse.core.analysis.SonarLintLanguage;
 import org.sonarlint.eclipse.core.internal.SonarLintCorePlugin;
+import org.sonarlint.eclipse.core.internal.utils.SonarLintUtils;
 import org.sonarlint.eclipse.tests.common.SonarTestCase;
 import org.sonarsource.sonarlint.core.rpc.protocol.common.Language;
 
@@ -109,13 +110,13 @@ public class LanguageEnablementPreferencesTest extends SonarTestCase {
 
   @Test
   public void enable_restores_the_default_when_the_catalog_is_covered() {
-    var catalog = LanguageEnablementPreferences.supportedLanguages();
-    var first = catalog.get(0);
-    var rest = EnumSet.copyOf(catalog);
-    rest.remove(first);
+    var standalone = SonarLintUtils.getStandaloneEnabledLanguages();
+    var rest = EnumSet.copyOf(standalone);
+    rest.remove(SonarLintLanguage.PYTHON);
     LanguageEnablementPreferences.saveSelection(rest);
+    assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages()).isNotNull();
 
-    LanguageEnablementPreferences.enable(Set.of(first));
+    LanguageEnablementPreferences.enable(Set.of(SonarLintLanguage.PYTHON));
 
     assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages()).isNull();
   }
