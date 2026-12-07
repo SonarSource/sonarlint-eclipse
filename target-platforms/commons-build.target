@@ -12,7 +12,7 @@
         <dependency>
           <groupId>org.sonarsource.sonarlint.core</groupId>
           <artifactId>sonarlint-java-client-osgi</artifactId>
-          <version>12.5-SNAPSHOT</version>
+          <version>12.5.0.88578</version>
           <type>jar</type>
         </dependency>
       </dependencies>
