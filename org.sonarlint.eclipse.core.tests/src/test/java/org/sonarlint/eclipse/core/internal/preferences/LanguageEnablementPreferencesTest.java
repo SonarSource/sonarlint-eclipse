@@ -171,10 +171,46 @@ public class LanguageEnablementPreferencesTest extends SonarTestCase {
   }
 
   @Test
+  public void enable_unions_into_the_persisted_set() {
+    LanguageEnablementPreferences.saveSelection(Set.of(SonarLintLanguage.PYTHON));
+
+    LanguageEnablementPreferences.enable(Set.of(SonarLintLanguage.JS, SonarLintLanguage.TS));
+
+    assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages())
+      .containsExactlyInAnyOrder(SonarLintLanguage.PYTHON, SonarLintLanguage.JS, SonarLintLanguage.TS);
+  }
+
+  @Test
+  public void enable_restores_the_default_when_the_selection_matches_it() {
+    var rest = EnumSet.noneOf(SonarLintLanguage.class);
+    rest.addAll(LanguageEnablementPreferences.defaultEnabledLanguages());
+    rest.remove(SonarLintLanguage.SECRETS);
+    LanguageEnablementPreferences.saveSelection(rest);
+    assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages()).isNotNull();
+
+    LanguageEnablementPreferences.enable(Set.of(SonarLintLanguage.SECRETS));
+
+    assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages()).isNull();
+  }
+
+  @Test
   public void unknown_names_are_ignored() {
     preferences().put(LanguageEnablementPreferences.PREF_ENABLED_LANGUAGES, "PYTHON,NOT_A_LANGUAGE");
 
     assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages()).containsExactly(SonarLintLanguage.PYTHON);
+  }
+
+  @Test
+  public void dismissals_are_stored_by_enum_name() {
+    assertThat(LanguageEnablementPreferences.isDismissed(SonarLintLanguage.PYTHON)).isFalse();
+
+    LanguageEnablementPreferences.dismiss(Set.of(SonarLintLanguage.KOTLIN, SonarLintLanguage.PYTHON));
+
+    assertThat(LanguageEnablementPreferences.isDismissed(SonarLintLanguage.PYTHON)).isTrue();
+    assertThat(LanguageEnablementPreferences.isDismissed(SonarLintLanguage.KOTLIN)).isTrue();
+    assertThat(LanguageEnablementPreferences.isDismissed(SonarLintLanguage.PHP)).isFalse();
+    assertThat(preferences().get(LanguageEnablementPreferences.PREF_DISMISSED_LANGUAGE_SUGGESTIONS, null))
+      .isEqualTo("KOTLIN,PYTHON");
   }
 
   private static org.eclipse.core.runtime.preferences.IEclipsePreferences preferences() {
