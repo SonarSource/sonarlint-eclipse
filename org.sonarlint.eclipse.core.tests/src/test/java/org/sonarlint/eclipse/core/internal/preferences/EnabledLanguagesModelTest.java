@@ -97,6 +97,21 @@ public class EnabledLanguagesModelTest {
   }
 
   @Test
+  public void only_a_saved_failed_on_demand_analyzer_offers_retry() {
+    var model = model(EnumSet.of(Language.CPP, Language.SECRETS));
+    model.show(List.of(
+      status(Language.CPP, "C++", PluginStateDto.FAILED, ArtifactSourceDto.ON_DEMAND),
+      status(Language.SECRETS, "Secrets", PluginStateDto.FAILED, ArtifactSourceDto.EMBEDDED),
+      status(Language.PYTHON, "Python", PluginStateDto.FAILED, ArtifactSourceDto.ON_DEMAND)));
+
+    assertThat(model.row(Language.CPP).retry()).isTrue();
+    assertThat(model.row(Language.CPP).tone()).isEqualTo(Tone.FAILED);
+    assertThat(model.row(Language.SECRETS).retry()).isFalse();
+    assertThat(model.row(Language.PYTHON).retry()).isFalse();
+    assertThat(model.row(Language.PYTHON).statusLabel()).isEqualTo("Disabled");
+  }
+
+  @Test
   public void unsupported_and_standalone_premium_rows_are_hidden() {
     var model = model(EnumSet.of(Language.PYTHON));
     model.show(List.of(
