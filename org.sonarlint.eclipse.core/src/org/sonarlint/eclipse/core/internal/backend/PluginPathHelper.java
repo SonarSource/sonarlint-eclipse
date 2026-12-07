@@ -42,7 +42,7 @@ public class PluginPathHelper {
         .filter(Objects::nonNull)
         .collect(toList());
     } else {
-      throw new IllegalStateException("Unable to find any embedded plugin");
+      return List.of();
     }
   }
 
