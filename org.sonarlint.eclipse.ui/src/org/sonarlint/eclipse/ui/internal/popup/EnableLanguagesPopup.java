@@ -48,7 +48,6 @@ public class EnableLanguagesPopup extends AbstractSonarLintPopup {
 
   private final List<QueuedLanguage> queued;
   private boolean accepted;
-  private boolean closedByUser;
 
   private EnableLanguagesPopup(List<QueuedLanguage> queued) {
     this.queued = List.copyOf(queued);
@@ -155,10 +154,10 @@ public class EnableLanguagesPopup extends AbstractSonarLintPopup {
     var list = languageList(languages);
     var plural = languages.size() > 1;
     if (trigger == LanguageEnablementTrigger.FILE_OPENED) {
-      var where = projectName == null ? "" : " in " + projectName;
+      var where = projectName == null ? "" : (" in " + projectName);
       return plural
-        ? "You opened " + list + " files" + where + "."
-        : "You opened a " + list + " file" + where + ".";
+        ? ("You opened " + list + " files" + where + ".")
+        : ("You opened a " + list + " file" + where + ".");
     }
     var project = projectName == null ? "This project" : projectName;
     return project + " contains " + list + " files.";
@@ -197,9 +196,6 @@ public class EnableLanguagesPopup extends AbstractSonarLintPopup {
 
     composite.getShell().addDisposeListener(e -> {
       PopupUtils.removeCurrentlyDisplayedPopup(getClass());
-      if (!accepted && closedByUser) {
-        LanguageEnablementPreferences.dismiss(languages());
-      }
       synchronized (PENDING_LOCK) {
         popupOpen = false;
       }
@@ -210,7 +206,9 @@ public class EnableLanguagesPopup extends AbstractSonarLintPopup {
   @Override
   public boolean close() {
     // The workbench disposes this shell when Eclipse exits without calling close(). Only a user choice reaches here.
-    closedByUser = true;
+    if (!accepted) {
+      LanguageEnablementPreferences.dismiss(languages());
+    }
     return super.close();
   }
 
