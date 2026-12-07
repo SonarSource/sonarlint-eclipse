@@ -248,7 +248,7 @@ public final class EnabledLanguagesModel {
     var displayed = displayedState(status);
     var editable = language != null && !connectedOnly && status.getState() != PluginStateDto.PREMIUM && status.getState() != PluginStateDto.UNSUPPORTED;
     return new Row(language, nameOf(status), isChecked(status), editable, connectedOnly, statusLabel(connectedOnly, displayed),
-      tone(connectedOnly, displayed), pending(status), retry(status, connectedOnly, displayed));
+      tone(connectedOnly, displayed), pending(status), retry(status, displayed));
   }
 
   private boolean isChecked(PluginStatusDto status) {
@@ -310,8 +310,9 @@ public final class EnabledLanguagesModel {
     return Tone.WARNING;
   }
 
-  private static boolean retry(PluginStatusDto status, boolean connectedOnly, PluginStateDto displayed) {
-    return !connectedOnly && displayed == PluginStateDto.FAILED && status.getSource() == ArtifactSourceDto.ON_DEMAND;
+  /** Only a checked language can be retried. {@link #isChecked} is false for connected-only languages. */
+  private boolean retry(PluginStatusDto status, PluginStateDto displayed) {
+    return displayed == PluginStateDto.FAILED && status.getSource() == ArtifactSourceDto.ON_DEMAND && isChecked(status);
   }
 
   private boolean isConnectedOnly(PluginStatusDto status) {

@@ -112,6 +112,23 @@ public class EnabledLanguagesModelTest {
   }
 
   @Test
+  public void retry_is_offered_only_while_the_failed_language_stays_checked() {
+    var model = model(EnumSet.of(Language.CPP));
+    model.show(List.of(status(Language.CPP, "C++", PluginStateDto.FAILED, ArtifactSourceDto.ON_DEMAND)));
+
+    assertThat(model.row(Language.CPP).retry()).isTrue();
+
+    assertThat(model.toggle(Language.CPP)).isTrue();
+    assertThat(model.row(Language.CPP).checked()).isFalse();
+    assertThat(model.row(Language.CPP).pending()).isEqualTo(Pending.WILL_DISABLE);
+    assertThat(model.row(Language.CPP).retry()).isFalse();
+
+    assertThat(model.toggle(Language.CPP)).isTrue();
+    assertThat(model.row(Language.CPP).checked()).isTrue();
+    assertThat(model.row(Language.CPP).retry()).isTrue();
+  }
+
+  @Test
   public void unsupported_and_standalone_premium_rows_are_hidden() {
     var model = model(EnumSet.of(Language.PYTHON));
     model.show(List.of(
