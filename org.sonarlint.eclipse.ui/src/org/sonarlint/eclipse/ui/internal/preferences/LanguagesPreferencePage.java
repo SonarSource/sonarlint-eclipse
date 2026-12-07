@@ -137,7 +137,11 @@ public class LanguagesPreferencePage extends PreferencePage implements IWorkbenc
         onCheck((TableItem) event.item);
       }
     });
-    table.addListener(SWT.MouseDown, event -> onRetryClick(event.x, event.y));
+    table.addListener(SWT.MouseDown, event -> {
+      if (event.button == 1) {
+        onRetryClick(event.x, event.y);
+      }
+    });
     table.addListener(SWT.MouseMove, event -> {
       var row = rowAt(event.x, event.y);
       var hand = row != null && row.retry() && retryHit(row.language(), event.x, event.y);
