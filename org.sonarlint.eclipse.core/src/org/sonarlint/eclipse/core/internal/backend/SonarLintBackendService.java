@@ -232,10 +232,10 @@ public class SonarLintBackendService {
           embeddedPluginPaths.stream().forEach(p -> SonarLintLogger.get().debug("  - " + p));
 
           Map<String, Path> embeddedPlugins = new HashMap<>();
-          embeddedPlugins.put("javascript", requireNonNull(PluginPathHelper.findEmbeddedJsPlugin(), "JS/TS plugin not found"));
-          embeddedPlugins.put("web", requireNonNull(PluginPathHelper.findEmbeddedHtmlPlugin(), "HTML plugin not found"));
-          embeddedPlugins.put("xml", requireNonNull(PluginPathHelper.findEmbeddedXmlPlugin(), "XML plugin not found"));
-          embeddedPlugins.put("text", requireNonNull(PluginPathHelper.findEmbeddedSecretsPlugin(), "Secrets plugin not found"));
+          addEmbeddedPlugin(embeddedPlugins, "javascript", PluginPathHelper.findEmbeddedJsPlugin());
+          addEmbeddedPlugin(embeddedPlugins, "web", PluginPathHelper.findEmbeddedHtmlPlugin());
+          addEmbeddedPlugin(embeddedPlugins, "xml", PluginPathHelper.findEmbeddedXmlPlugin());
+          addEmbeddedPlugin(embeddedPlugins, "text", PluginPathHelper.findEmbeddedSecretsPlugin());
 
           var sqConnections = ConnectionSynchronizer.buildSqConnectionDtos();
           var scConnections = ConnectionSynchronizer.buildScConnectionDtos();
@@ -410,6 +410,12 @@ public class SonarLintBackendService {
           sonarQubeCloudAuUrl == null ? null : URI.create(sonarQubeCloudAuUrl),
           sonarQubeCloudAuApiUrl == null ? null : URI.create(sonarQubeCloudAuApiUrl),
           sonarQubeCloudAuWebSocketUrl == null ? null : URI.create(sonarQubeCloudAuWebSocketUrl))));
+  }
+
+  private static void addEmbeddedPlugin(Map<String, Path> embeddedPlugins, String key, @Nullable Path path) {
+    if (path != null) {
+      embeddedPlugins.put(key, path);
+    }
   }
 
   @Nullable
