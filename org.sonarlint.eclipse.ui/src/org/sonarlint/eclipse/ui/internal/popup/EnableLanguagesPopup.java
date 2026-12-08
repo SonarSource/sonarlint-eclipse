@@ -54,6 +54,16 @@ public class EnableLanguagesPopup extends AbstractSonarLintPopup {
   }
 
   public static void display(Collection<SonarLintLanguage> languages, LanguageEnablementTrigger trigger, @Nullable String projectName) {
+    queueAndShow(languages, trigger, projectName);
+  }
+
+  private static void showQueued() {
+    queueAndShow(List.of(), null, null);
+  }
+
+  /** Queues the languages, if any, and opens the popup for everything queued unless one is already open. */
+  private static void queueAndShow(Collection<SonarLintLanguage> languages, @Nullable LanguageEnablementTrigger trigger,
+    @Nullable String projectName) {
     var snapshot = takeSnapshot(languages, trigger, projectName);
     if (snapshot == null) {
       return;
@@ -81,19 +91,10 @@ public class EnableLanguagesPopup extends AbstractSonarLintPopup {
     }
   }
 
-  private static void showQueued() {
-    var snapshot = takeSnapshot(List.of(), null, null);
-    if (snapshot == null) {
-      return;
-    }
-    PopupUtils.scheduleAsyncDisplay(EnableLanguagesPopup.class, () -> openSnapshot(snapshot));
-  }
-
   private static void openSnapshot(List<QueuedLanguage> snapshot) {
     // Filter again at show time: a language queued while a popup was open may have been enabled or dismissed since.
     var visible = snapshot.stream()
-      .filter(queued -> !LanguageEnablementPreferences.isDismissed(queued.language))
-      .filter(queued -> !LanguageEnablementPreferences.isEnabled(queued.language))
+      .filter(queued -> LanguageEnablementPreferences.isSuggestible(queued.language))
       .collect(Collectors.toList());
     if (visible.isEmpty()) {
       PopupUtils.removeCurrentlyDisplayedPopup(EnableLanguagesPopup.class);
@@ -123,9 +124,7 @@ public class EnableLanguagesPopup extends AbstractSonarLintPopup {
       }
       text.append(situation(group.languages, group.trigger, group.projectName));
     }
-    text.append(languages().size() > 1
-      ? " Analysis is turned off for these languages."
-      : " Analysis is turned off for this language.");
+    text.append(analysisTurnedOff(languages().size() > 1));
     return text.toString();
   }
 
@@ -144,10 +143,11 @@ public class EnableLanguagesPopup extends AbstractSonarLintPopup {
   }
 
   private static String message(List<SonarLintLanguage> languages, LanguageEnablementTrigger trigger, @Nullable String projectName) {
-    var analysis = languages.size() > 1
-      ? " Analysis is turned off for these languages."
-      : " Analysis is turned off for this language.";
-    return situation(languages, trigger, projectName) + analysis;
+    return situation(languages, trigger, projectName) + analysisTurnedOff(languages.size() > 1);
+  }
+
+  private static String analysisTurnedOff(boolean plural) {
+    return plural ? " Analysis is turned off for these languages." : " Analysis is turned off for this language.";
   }
 
   private static String situation(List<SonarLintLanguage> languages, LanguageEnablementTrigger trigger, @Nullable String projectName) {
