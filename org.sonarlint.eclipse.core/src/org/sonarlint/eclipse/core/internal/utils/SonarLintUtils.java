@@ -140,6 +140,7 @@ public class SonarLintUtils {
     return SonarLintCorePlugin.getInstance().getBundle().getVersion().toString();
   }
 
+  /** Languages this IDE can analyze in standalone mode. This is the IDE catalog, not the user selection. */
   public static Set<SonarLintLanguage> getStandaloneEnabledLanguages() {
     var enabledLanguages = EnumSet.noneOf(SonarLintLanguage.class);
     enabledLanguages.addAll(DEFAULT_LANGUAGES);
@@ -152,6 +153,7 @@ public class SonarLintUtils {
     return enabledLanguages;
   }
 
+  /** Languages this IDE can analyze only in connected mode, on top of {@link #getStandaloneEnabledLanguages()}. */
   public static Set<SonarLintLanguage> getConnectedEnabledLanguages() {
     var enabledLanguages = EnumSet.noneOf(SonarLintLanguage.class);
     enabledLanguages.addAll(DEFAULT_CONNECTED_LANGUAGES);
