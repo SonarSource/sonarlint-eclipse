@@ -139,11 +139,26 @@ public class SonarLintBackendService {
     }
   };
 
+  /** Waits for {@code initialize()} through {@link #getBackend()}, so the update never reaches an uninitialized backend. */
+  private final Job applyEnabledLanguagesJob = new Job("SonarLint - Update enabled languages") {
+    @Override
+    protected IStatus run(IProgressMonitor monitor) {
+      try {
+        getBackend().getPluginService().setEnabledLanguages(
+          new SetEnabledLanguagesParams(LanguageEnablementPreferences.persistedEnabledRpcLanguages()));
+      } catch (Exception e) {
+        SonarLintLogger.get().error("Unable to update enabled languages", e);
+      }
+      return Status.OK_STATUS;
+    }
+  };
+
   private SloopLauncher sloopLauncher;
   private HttpConfigurationDto httpConfiguration;
 
   private SonarLintBackendService() {
     syncBackendLogLevelJob.setSystem(true);
+    applyEnabledLanguagesJob.setSystem(true);
   }
 
   public static SonarLintBackendService get() {
@@ -430,20 +445,15 @@ public class SonarLintBackendService {
   }
 
   /**
-   * Push the persisted language selection when the backend is already running.
+   * Push the persisted language selection to the backend, once its initialization has finished.
    * A missing preference is sent as {@code null}, which enables every supported language.
    */
   public void applyEnabledLanguages() {
-    var rpcServer = backend;
-    if (rpcServer == null) {
+    if (initJob == null) {
+      // initialize() has not started yet: it will read the persisted selection itself.
       return;
     }
-    try {
-      rpcServer.getPluginService().setEnabledLanguages(
-        new SetEnabledLanguagesParams(LanguageEnablementPreferences.persistedEnabledRpcLanguages()));
-    } catch (Exception e) {
-      SonarLintLogger.get().error("Unable to update enabled languages", e);
-    }
+    applyEnabledLanguagesJob.schedule();
   }
 
   /** Standalone analyzer statuses. A bound scope is not consulted. */
