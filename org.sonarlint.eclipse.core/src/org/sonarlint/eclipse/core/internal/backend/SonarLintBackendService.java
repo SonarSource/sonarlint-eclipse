@@ -97,7 +97,7 @@ import org.sonarsource.sonarlint.core.rpc.protocol.backend.newcode.GetNewCodeDef
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.GetPluginStatusesParams;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.GetPluginStatusesResponse;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.PluginStatusDto;
-import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.SetEnabledLanguagesParams;
+import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.SetStandaloneEnabledLanguagesParams;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.rules.GetStandaloneRuleDescriptionParams;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.rules.GetStandaloneRuleDescriptionResponse;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.rules.ListAllStandaloneRulesDefinitionsResponse;
@@ -144,8 +144,8 @@ public class SonarLintBackendService {
     @Override
     protected IStatus run(IProgressMonitor monitor) {
       try {
-        getBackend().getPluginService().setEnabledLanguages(
-          new SetEnabledLanguagesParams(LanguageEnablementPreferences.enabledRpcLanguages()));
+        getBackend().getPluginService().setStandaloneEnabledLanguages(
+          new SetStandaloneEnabledLanguagesParams(LanguageEnablementPreferences.enabledRpcLanguages()));
       } catch (Exception e) {
         SonarLintLogger.get().error("Unable to update enabled languages", e);
       }
