@@ -21,7 +21,6 @@ package org.sonarlint.eclipse.ui.internal.preferences;
 
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
@@ -45,7 +44,6 @@ import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchPreferencePage;
 import org.sonarlint.eclipse.core.SonarLintLogger;
 import org.sonarlint.eclipse.core.analysis.SonarLintLanguage;
-import org.sonarlint.eclipse.core.internal.SonarLintCorePlugin;
 import org.sonarlint.eclipse.core.internal.backend.SonarLintBackendService;
 import org.sonarlint.eclipse.core.internal.preferences.EnabledLanguagesEvents;
 import org.sonarlint.eclipse.core.internal.preferences.EnabledLanguagesModel;
@@ -56,7 +54,6 @@ import org.sonarlint.eclipse.core.internal.preferences.LanguageEnablementPrefere
 import org.sonarlint.eclipse.core.internal.utils.SonarLintUtils;
 import org.sonarlint.eclipse.ui.internal.SonarLintUiPlugin;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.PluginStatusDto;
-import org.sonarsource.sonarlint.core.rpc.protocol.common.Language;
 
 /**
  * Global preference page listing the languages this IDE can analyze. The selection applies only in standalone mode
@@ -88,7 +85,7 @@ public class LanguagesPreferencePage extends PreferencePage implements IWorkbenc
   public void init(IWorkbench workbench) {
     setDescription(EnabledLanguagesModel.DISCLAIMER);
     setPreferenceStore(SonarLintUiPlugin.getDefault().getPreferenceStore());
-    model = new EnabledLanguagesModel(standaloneLanguages(), savedSelection());
+    model = newModel();
   }
 
   @Override
@@ -144,23 +141,9 @@ public class LanguagesPreferencePage extends PreferencePage implements IWorkbenc
     if (table == null || table.isDisposed()) {
       return;
     }
-    // A null scope id is the standalone snapshot. Publish it before resolving any project.
-    if (configScopeId == null || configScopeId.isEmpty()) {
-      model.applyUpdate(configScopeId, statuses);
-      refreshTable();
-      return;
-    }
-    if (isBoundScope(configScopeId)) {
-      return;
-    }
-    model.applyUpdate(null, statuses);
+    // The model ignores bound scopes and treats unbound ones as the standalone snapshot.
+    model.applyUpdate(configScopeId, statuses);
     refreshTable();
-  }
-
-  private static boolean isBoundScope(String configScopeId) {
-    return SonarLintUtils.tryResolveProject(configScopeId)
-      .map(project -> SonarLintCorePlugin.loadConfig(project).isBound())
-      .orElse(false);
   }
 
   @Override
@@ -172,6 +155,9 @@ public class LanguagesPreferencePage extends PreferencePage implements IWorkbenc
 
   @Override
   public boolean performOk() {
+    if (!model.isModified()) {
+      return super.performOk();
+    }
     var selected = EnumSet.noneOf(SonarLintLanguage.class);
     for (var language : model.selectedLanguages()) {
       var converted = SonarLintUtils.convert(language);
@@ -182,7 +168,7 @@ public class LanguagesPreferencePage extends PreferencePage implements IWorkbenc
     var shown = model.statuses();
     LanguageEnablementPreferences.saveSelection(selected);
     SonarLintBackendService.get().applyEnabledLanguages();
-    model = new EnabledLanguagesModel(standaloneLanguages(), savedSelection());
+    model = newModel();
     model.show(shown);
     refreshTable();
     return super.performOk();
@@ -247,7 +233,6 @@ public class LanguagesPreferencePage extends PreferencePage implements IWorkbenc
       item.setText(NAME_COLUMN, row.name());
       item.setText(STATUS_COLUMN, statusText(row));
       item.setChecked(row.checked());
-      item.setGrayed(!row.editable());
       if (row.connectedOnly()) {
         item.setForeground(mutedColor);
       }
@@ -340,28 +325,10 @@ public class LanguagesPreferencePage extends PreferencePage implements IWorkbenc
     column.setWidth(width);
   }
 
-  private static Set<Language> standaloneLanguages() {
-    var languages = EnumSet.noneOf(Language.class);
-    for (var language : SonarLintUtils.getStandaloneEnabledLanguages()) {
-      try {
-        languages.add(Language.valueOf(language.name()));
-      } catch (IllegalArgumentException e) {
-        // Not part of the RPC catalog.
-      }
-    }
-    return languages;
-  }
-
-  private static Set<Language> savedSelection() {
-    var languages = EnumSet.noneOf(Language.class);
-    for (var language : LanguageEnablementPreferences.effectiveEnabledLanguages()) {
-      try {
-        languages.add(Language.valueOf(language.name()));
-      } catch (IllegalArgumentException e) {
-        // Not part of the RPC catalog.
-      }
-    }
-    return languages;
+  private static EnabledLanguagesModel newModel() {
+    return new EnabledLanguagesModel(LanguageEnablementPreferences.toRpc(SonarLintUtils.getStandaloneEnabledLanguages()),
+      LanguageEnablementPreferences.toRpc(LanguageEnablementPreferences.defaultEnabledLanguages()),
+      LanguageEnablementPreferences.toRpc(LanguageEnablementPreferences.effectiveEnabledLanguages()));
   }
 
   private static void disposeColor(@Nullable Color color) {
