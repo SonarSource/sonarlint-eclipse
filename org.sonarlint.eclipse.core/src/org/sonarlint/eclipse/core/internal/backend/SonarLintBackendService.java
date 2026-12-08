@@ -145,7 +145,7 @@ public class SonarLintBackendService {
     protected IStatus run(IProgressMonitor monitor) {
       try {
         getBackend().getPluginService().setEnabledLanguages(
-          new SetEnabledLanguagesParams(LanguageEnablementPreferences.persistedEnabledRpcLanguages()));
+          new SetEnabledLanguagesParams(LanguageEnablementPreferences.enabledRpcLanguages()));
       } catch (Exception e) {
         SonarLintLogger.get().error("Unable to update enabled languages", e);
       }
@@ -265,7 +265,7 @@ public class SonarLintBackendService {
             false,
             null,
             backendLogLevel(),
-            LanguageEnablementPreferences.persistedEnabledRpcLanguages())).get(1, TimeUnit.MINUTES);
+            LanguageEnablementPreferences.enabledRpcLanguages())).get(1, TimeUnit.MINUTES);
         } catch (TimeoutException e) {
           SonarLintLogger.get().error("Timed out waiting for SonarLint backend initialization after 1 minute", e);
           throw new IllegalStateException("Timed out waiting for SonarLint backend initialization", e);
@@ -446,7 +446,7 @@ public class SonarLintBackendService {
 
   /**
    * Push the persisted language selection to the backend, once its initialization has finished.
-   * A missing preference is sent as {@code null}, which enables every supported language.
+   * A missing preference is sent as the default languages, never as {@code null} (every supported language).
    */
   public void applyEnabledLanguages() {
     if (initJob == null) {
