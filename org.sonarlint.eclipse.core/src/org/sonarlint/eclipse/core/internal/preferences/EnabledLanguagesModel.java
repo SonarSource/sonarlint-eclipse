@@ -26,7 +26,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import org.eclipse.jdt.annotation.Nullable;
+import org.sonarlint.eclipse.core.internal.SonarLintCorePlugin;
+import org.sonarlint.eclipse.core.internal.utils.SonarLintUtils;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.PluginStateDto;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.PluginStatusDto;
 import org.sonarsource.sonarlint.core.rpc.protocol.common.Language;
@@ -65,6 +68,22 @@ public final class EnabledLanguagesModel {
 
     public String suffix() {
       return suffix;
+    }
+  }
+
+  /** Display state of a row, kept apart from the row identity so constructors stay small. */
+  private static final class Appearance {
+    private final boolean connectedOnly;
+    private final String statusLabel;
+    private final Tone tone;
+    @Nullable
+    private final Pending pending;
+
+    private Appearance(boolean connectedOnly, String statusLabel, Tone tone, @Nullable Pending pending) {
+      this.connectedOnly = connectedOnly;
+      this.statusLabel = statusLabel;
+      this.tone = tone;
+      this.pending = pending;
     }
   }
 
@@ -117,33 +136,33 @@ public final class EnabledLanguagesModel {
     }
   }
 
-  private static final class Appearance {
-    private final boolean connectedOnly;
-    private final String statusLabel;
-    private final Tone tone;
-    @Nullable
-    private final Pending pending;
-
-    private Appearance(boolean connectedOnly, String statusLabel, Tone tone, @Nullable Pending pending) {
-      this.connectedOnly = connectedOnly;
-      this.statusLabel = statusLabel;
-      this.tone = tone;
-      this.pending = pending;
-    }
-  }
-
   private final Set<Language> standaloneLanguages;
+  private final Set<Language> defaultLanguages;
   private final Set<Language> selectedAtBuild;
-  private final Map<Language, Boolean> checked = new HashMap<>();
+  private final Predicate<String> isBoundScope;
+  private final Set<Language> checked = EnumSet.noneOf(Language.class);
   private List<PluginStatusDto> visible = List.of();
 
-  public EnabledLanguagesModel(Set<Language> standaloneLanguages, Set<Language> savedSelection) {
+  /**
+   * @param defaultLanguages languages checked by {@link #restoreDefaults()}
+   */
+  public EnabledLanguagesModel(Set<Language> standaloneLanguages, Set<Language> defaultLanguages, Set<Language> savedSelection) {
+    this(standaloneLanguages, defaultLanguages, savedSelection, EnabledLanguagesModel::isBoundProjectScope);
+  }
+
+  /**
+   * @param isBoundScope tells whether a configuration scope id belongs to a bound project
+   */
+  public EnabledLanguagesModel(Set<Language> standaloneLanguages, Set<Language> defaultLanguages, Set<Language> savedSelection,
+    Predicate<String> isBoundScope) {
     this.standaloneLanguages = Set.copyOf(standaloneLanguages);
+    this.defaultLanguages = Set.copyOf(defaultLanguages);
+    this.isBoundScope = isBoundScope;
     var saved = EnumSet.noneOf(Language.class);
     for (var language : savedSelection) {
       if (this.standaloneLanguages.contains(language)) {
         saved.add(language);
-        checked.put(language, Boolean.TRUE);
+        checked.add(language);
       }
     }
     this.selectedAtBuild = Set.copyOf(saved);
@@ -158,15 +177,21 @@ public final class EnabledLanguagesModel {
   }
 
   /**
-   * Replaces rows present in {@code updates}. A null or empty scope id is the standalone snapshot.
-   * A non-null scope id belongs to a bound project and is ignored, so a connected-mode snapshot cannot replace the
-   * standalone statuses. Callers publish an unbound scope as null, and they do that before resolving the project.
+   * Replaces rows present in {@code updates}. A null or empty scope id is the standalone snapshot, and so is the scope of
+   * a project that is not bound. An update for a bound project is ignored, so a connected-mode snapshot cannot replace
+   * the standalone statuses.
    */
   public void applyUpdate(@Nullable String configScopeId, List<PluginStatusDto> updates) {
-    if (configScopeId != null && !configScopeId.isEmpty()) {
+    if (configScopeId != null && !configScopeId.isEmpty() && isBoundScope.test(configScopeId)) {
       return;
     }
     show(merge(visible, updates));
+  }
+
+  private static boolean isBoundProjectScope(String configScopeId) {
+    return SonarLintUtils.tryResolveProject(configScopeId)
+      .map(project -> SonarLintCorePlugin.loadConfig(project).isBound())
+      .orElse(false);
   }
 
   public boolean toggle(Language language) {
@@ -174,25 +199,24 @@ public final class EnabledLanguagesModel {
     if (row == null || !row.editable()) {
       return false;
     }
-    checked.put(language, Boolean.valueOf(!row.checked()));
+    if (!checked.remove(language)) {
+      checked.add(language);
+    }
     return true;
   }
 
+  /** Checks only the default languages, the selection of a user who never customized it. */
   public void restoreDefaults() {
     checked.clear();
-    for (var language : standaloneLanguages) {
-      checked.put(language, Boolean.TRUE);
+    for (var language : defaultLanguages) {
+      if (standaloneLanguages.contains(language)) {
+        checked.add(language);
+      }
     }
   }
 
   public Set<Language> selectedLanguages() {
-    var selected = EnumSet.noneOf(Language.class);
-    checked.forEach((language, enabled) -> {
-      if (enabled.booleanValue() && standaloneLanguages.contains(language)) {
-        selected.add(language);
-      }
-    });
-    return Set.copyOf(selected);
+    return Set.copyOf(checked);
   }
 
   public boolean isModified() {
@@ -209,9 +233,9 @@ public final class EnabledLanguagesModel {
 
   @Nullable
   public Row row(Language language) {
-    for (var row : rows()) {
-      if (row.language() == language) {
-        return row;
+    for (var status : visible) {
+      if (status.getLanguage() == language) {
+        return toRow(status);
       }
     }
     return null;
@@ -231,7 +255,7 @@ public final class EnabledLanguagesModel {
     if (language == null || isConnectedOnly(status)) {
       return false;
     }
-    return Boolean.TRUE.equals(checked.get(language));
+    return checked.contains(language);
   }
 
   @Nullable
