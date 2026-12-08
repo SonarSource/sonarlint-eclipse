@@ -513,7 +513,7 @@ public class SonarLintEclipseRpcClient extends SonarLintEclipseHeadlessRpcClient
     var toSuggest = new ArrayList<SonarLintLanguage>();
     for (var language : languages) {
       var converted = SonarLintUtils.convert(language);
-      if (converted != null && !LanguageEnablementPreferences.isDismissed(converted)) {
+      if (converted != null && LanguageEnablementPreferences.isSuggestible(converted)) {
         toSuggest.add(converted);
       }
     }

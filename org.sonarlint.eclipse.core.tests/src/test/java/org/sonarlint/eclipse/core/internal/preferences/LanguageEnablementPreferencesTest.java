@@ -213,6 +213,17 @@ public class LanguageEnablementPreferencesTest extends SonarTestCase {
       .isEqualTo("KOTLIN,PYTHON");
   }
 
+  @Test
+  public void only_standalone_languages_that_are_neither_enabled_nor_dismissed_are_suggestible() {
+    assertThat(LanguageEnablementPreferences.isSuggestible(SonarLintLanguage.PYTHON)).isTrue();
+    assertThat(LanguageEnablementPreferences.isSuggestible(SonarLintLanguage.SECRETS)).isFalse();
+    assertThat(LanguageEnablementPreferences.isSuggestible(SonarLintLanguage.KOTLIN)).isFalse();
+
+    LanguageEnablementPreferences.dismiss(Set.of(SonarLintLanguage.PYTHON));
+
+    assertThat(LanguageEnablementPreferences.isSuggestible(SonarLintLanguage.PYTHON)).isFalse();
+  }
+
   private static org.eclipse.core.runtime.preferences.IEclipsePreferences preferences() {
     return ConfigurationScope.INSTANCE.getNode(SonarLintCorePlugin.UI_PLUGIN_ID);
   }
