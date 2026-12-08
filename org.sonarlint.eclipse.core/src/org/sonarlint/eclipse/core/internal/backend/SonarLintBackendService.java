@@ -51,6 +51,7 @@ import org.sonarlint.eclipse.core.internal.SonarLintCorePlugin;
 import org.sonarlint.eclipse.core.internal.StoragePathManager;
 import org.sonarlint.eclipse.core.internal.engine.connected.ConnectionFacade;
 import org.sonarlint.eclipse.core.internal.nodejs.NodeJsService;
+import org.sonarlint.eclipse.core.internal.preferences.LanguageEnablementPreferences;
 import org.sonarlint.eclipse.core.internal.preferences.SonarLintGlobalConfiguration;
 import org.sonarlint.eclipse.core.internal.sentry.MonitoringService;
 import org.sonarlint.eclipse.core.internal.telemetry.SonarLintTelemetry;
@@ -93,6 +94,10 @@ import org.sonarsource.sonarlint.core.rpc.protocol.backend.issue.ReopenIssueResp
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.issue.ResolutionStatus;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.newcode.GetNewCodeDefinitionParams;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.newcode.GetNewCodeDefinitionResponse;
+import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.GetPluginStatusesParams;
+import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.GetPluginStatusesResponse;
+import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.PluginStatusDto;
+import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.SetEnabledLanguagesParams;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.rules.GetStandaloneRuleDescriptionParams;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.rules.GetStandaloneRuleDescriptionResponse;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.rules.ListAllStandaloneRulesDefinitionsResponse;
@@ -244,7 +249,8 @@ public class SonarLintBackendService {
             new LanguageSpecificRequirements(new JsTsRequirementsDto(NodeJsService.getNodeJsPath(), null), null),
             false,
             null,
-            backendLogLevel())).get(1, TimeUnit.MINUTES);
+            backendLogLevel(),
+            LanguageEnablementPreferences.persistedEnabledRpcLanguages())).get(1, TimeUnit.MINUTES);
         } catch (TimeoutException e) {
           SonarLintLogger.get().error("Timed out waiting for SonarLint backend initialization after 1 minute", e);
           throw new IllegalStateException("Timed out waiting for SonarLint backend initialization", e);
@@ -421,6 +427,30 @@ public class SonarLintBackendService {
 
   public void credentialsChanged(ConnectionFacade connection) {
     getBackend().getConnectionService().didChangeCredentials(new DidChangeCredentialsParams(connection.getId()));
+  }
+
+  /**
+   * Push the persisted language selection when the backend is already running.
+   * A missing preference is sent as {@code null}, which enables every supported language.
+   */
+  public void applyEnabledLanguages() {
+    var rpcServer = backend;
+    if (rpcServer == null) {
+      return;
+    }
+    try {
+      rpcServer.getPluginService().setEnabledLanguages(
+        new SetEnabledLanguagesParams(LanguageEnablementPreferences.persistedEnabledRpcLanguages()));
+    } catch (Exception e) {
+      SonarLintLogger.get().error("Unable to update enabled languages", e);
+    }
+  }
+
+  /** Standalone analyzer statuses. A bound scope is not consulted. */
+  public CompletableFuture<List<PluginStatusDto>> getStandalonePluginStatuses() {
+    return getBackend().getPluginService()
+      .getPluginStatuses(new GetPluginStatusesParams(null))
+      .thenApply(GetPluginStatusesResponse::getPluginStatuses);
   }
 
   public SonarLintRpcServer getBackend() {
