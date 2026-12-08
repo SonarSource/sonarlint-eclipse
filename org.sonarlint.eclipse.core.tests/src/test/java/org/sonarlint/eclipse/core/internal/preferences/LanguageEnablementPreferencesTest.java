@@ -19,13 +19,17 @@
  */
 package org.sonarlint.eclipse.core.internal.preferences;
 
+import java.util.EnumSet;
 import java.util.Set;
 import org.eclipse.core.runtime.preferences.ConfigurationScope;
+import org.eclipse.core.runtime.preferences.DefaultScope;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.osgi.service.prefs.BackingStoreException;
 import org.sonarlint.eclipse.core.analysis.SonarLintLanguage;
 import org.sonarlint.eclipse.core.internal.SonarLintCorePlugin;
+import org.sonarlint.eclipse.core.internal.utils.SonarLintUtils;
 import org.sonarlint.eclipse.tests.common.SonarTestCase;
 import org.sonarsource.sonarlint.core.rpc.protocol.common.Language;
 
@@ -39,16 +43,74 @@ public class LanguageEnablementPreferencesTest extends SonarTestCase {
     node.remove(LanguageEnablementPreferences.PREF_ENABLED_LANGUAGES);
     node.remove(LanguageEnablementPreferences.PREF_DISMISSED_LANGUAGE_SUGGESTIONS);
     node.flush();
+    customization().remove(LanguageEnablementPreferences.PREF_ENABLED_LANGUAGES);
+  }
+
+  @After
+  public void removeCustomization() {
+    // The default scope is shared by every test class of this runtime.
+    customization().remove(LanguageEnablementPreferences.PREF_ENABLED_LANGUAGES);
   }
 
   @Test
-  public void absent_preference_enables_every_supported_language() {
+  public void absent_preference_enables_only_the_default_languages() {
+    var defaults = LanguageEnablementPreferences.defaultEnabledLanguages();
+
     assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages()).isNull();
-    assertThat(LanguageEnablementPreferences.isEnabled(SonarLintLanguage.PYTHON)).isTrue();
+    assertThat(defaults).contains(SonarLintLanguage.SECRETS)
+      .isSubsetOf(SonarLintLanguage.SECRETS, SonarLintLanguage.JAVA, SonarLintLanguage.C, SonarLintLanguage.CPP);
+    assertThat(LanguageEnablementPreferences.effectiveEnabledLanguages()).isEqualTo(defaults);
+    assertThat(LanguageEnablementPreferences.isEnabled(SonarLintLanguage.SECRETS)).isTrue();
+    assertThat(LanguageEnablementPreferences.isEnabled(SonarLintLanguage.PYTHON)).isFalse();
+    assertThat(LanguageEnablementPreferences.isEnabled(SonarLintLanguage.JSP)).isFalse();
     assertThat(LanguageEnablementPreferences.isEnabled(SonarLintLanguage.KOTLIN)).isFalse();
-    assertThat(LanguageEnablementPreferences.effectiveEnabledLanguages()).contains(SonarLintLanguage.PYTHON);
-    assertThat(LanguageEnablementPreferences.effectiveEnabledLanguages()).doesNotContain(SonarLintLanguage.KOTLIN);
-    assertThat(LanguageEnablementPreferences.persistedEnabledRpcLanguages()).isNull();
+    assertThat(LanguageEnablementPreferences.enabledRpcLanguages())
+      .isNotNull()
+      .contains(Language.SECRETS)
+      .doesNotContain(Language.PYTHON, Language.JS, Language.JSP);
+  }
+
+  @Test
+  public void default_adds_java_with_jdt_and_c_cpp_with_cdt_but_never_jsp() {
+    var base = EnumSet.of(SonarLintLanguage.PYTHON, SonarLintLanguage.JS, SonarLintLanguage.TS, SonarLintLanguage.HTML,
+      SonarLintLanguage.CSS, SonarLintLanguage.PHP, SonarLintLanguage.XML, SonarLintLanguage.SECRETS);
+    var withJdt = EnumSet.copyOf(base);
+    withJdt.addAll(Set.of(SonarLintLanguage.JAVA, SonarLintLanguage.JSP));
+    var withCdt = EnumSet.copyOf(base);
+    withCdt.addAll(Set.of(SonarLintLanguage.C, SonarLintLanguage.CPP));
+    var withBoth = EnumSet.copyOf(withJdt);
+    withBoth.addAll(withCdt);
+
+    assertThat(LanguageEnablementPreferences.defaultEnabledLanguages(base)).containsExactly(SonarLintLanguage.SECRETS);
+    assertThat(LanguageEnablementPreferences.defaultEnabledLanguages(withJdt))
+      .containsExactlyInAnyOrder(SonarLintLanguage.SECRETS, SonarLintLanguage.JAVA);
+    assertThat(LanguageEnablementPreferences.defaultEnabledLanguages(withCdt))
+      .containsExactlyInAnyOrder(SonarLintLanguage.SECRETS, SonarLintLanguage.C, SonarLintLanguage.CPP);
+    assertThat(LanguageEnablementPreferences.defaultEnabledLanguages(withBoth))
+      .containsExactlyInAnyOrder(SonarLintLanguage.SECRETS, SonarLintLanguage.JAVA, SonarLintLanguage.C, SonarLintLanguage.CPP);
+  }
+
+  @Test
+  public void default_follows_the_installed_configurators() {
+    var standalone = SonarLintUtils.getStandaloneEnabledLanguages();
+
+    assertThat(LanguageEnablementPreferences.defaultEnabledLanguages().contains(SonarLintLanguage.JAVA))
+      .isEqualTo(standalone.contains(SonarLintLanguage.JAVA));
+    assertThat(LanguageEnablementPreferences.defaultEnabledLanguages().contains(SonarLintLanguage.CPP))
+      .isEqualTo(standalone.contains(SonarLintLanguage.CPP));
+  }
+
+  @Test
+  public void a_plugin_customization_replaces_the_default() {
+    customization().put(LanguageEnablementPreferences.PREF_ENABLED_LANGUAGES, "PYTHON,KOTLIN");
+
+    assertThat(LanguageEnablementPreferences.defaultEnabledLanguages()).containsExactly(SonarLintLanguage.PYTHON);
+    assertThat(LanguageEnablementPreferences.effectiveEnabledLanguages()).containsExactly(SonarLintLanguage.PYTHON);
+    assertThat(LanguageEnablementPreferences.enabledRpcLanguages()).containsExactly(Language.PYTHON);
+
+    LanguageEnablementPreferences.saveSelection(Set.of(SonarLintLanguage.PYTHON));
+
+    assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages()).isNull();
   }
 
   @Test
@@ -58,7 +120,7 @@ public class LanguageEnablementPreferencesTest extends SonarTestCase {
     assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages()).isEmpty();
     assertThat(preferences().get(LanguageEnablementPreferences.PREF_ENABLED_LANGUAGES, null)).isEmpty();
     assertThat(LanguageEnablementPreferences.isEnabled(SonarLintLanguage.PYTHON)).isFalse();
-    assertThat(LanguageEnablementPreferences.persistedEnabledRpcLanguages()).isEmpty();
+    assertThat(LanguageEnablementPreferences.enabledRpcLanguages()).isEmpty();
   }
 
   @Test
@@ -76,17 +138,36 @@ public class LanguageEnablementPreferencesTest extends SonarTestCase {
     assertThat(preferences().get(LanguageEnablementPreferences.PREF_ENABLED_LANGUAGES, null)).isEqualTo("PYTHON,XML");
     assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages())
       .containsExactlyInAnyOrder(SonarLintLanguage.PYTHON, SonarLintLanguage.XML);
-    assertThat(LanguageEnablementPreferences.persistedEnabledRpcLanguages())
+    assertThat(LanguageEnablementPreferences.enabledRpcLanguages())
       .containsExactlyInAnyOrder(Language.PYTHON, Language.XML);
   }
 
   @Test
-  public void checking_every_supported_language_clears_the_preference() {
+  public void checking_the_default_languages_clears_the_preference() {
     LanguageEnablementPreferences.saveSelection(Set.of(SonarLintLanguage.PYTHON));
-    LanguageEnablementPreferences.saveSelection(Set.copyOf(LanguageEnablementPreferences.supportedLanguages()));
+    LanguageEnablementPreferences.saveSelection(LanguageEnablementPreferences.defaultEnabledLanguages());
 
     assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages()).isNull();
     assertThat(preferences().get(LanguageEnablementPreferences.PREF_ENABLED_LANGUAGES, null)).isNull();
+  }
+
+  @Test
+  public void checking_every_supported_language_is_stored_explicitly() {
+    LanguageEnablementPreferences.saveSelection(SonarLintUtils.getStandaloneEnabledLanguages());
+
+    assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages())
+      .containsExactlyInAnyOrderElementsOf(SonarLintUtils.getStandaloneEnabledLanguages());
+    assertThat(LanguageEnablementPreferences.isEnabled(SonarLintLanguage.PYTHON)).isTrue();
+  }
+
+  @Test
+  public void enable_starts_from_the_default_selection() {
+    LanguageEnablementPreferences.enable(Set.of(SonarLintLanguage.PYTHON));
+
+    var expected = EnumSet.of(SonarLintLanguage.PYTHON);
+    expected.addAll(LanguageEnablementPreferences.defaultEnabledLanguages());
+    assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages()).containsExactlyInAnyOrderElementsOf(expected);
+    assertThat(LanguageEnablementPreferences.isEnabled(SonarLintLanguage.PYTHON)).isTrue();
   }
 
   @Test
@@ -98,5 +179,9 @@ public class LanguageEnablementPreferencesTest extends SonarTestCase {
 
   private static org.eclipse.core.runtime.preferences.IEclipsePreferences preferences() {
     return ConfigurationScope.INSTANCE.getNode(SonarLintCorePlugin.UI_PLUGIN_ID);
+  }
+
+  private static org.eclipse.core.runtime.preferences.IEclipsePreferences customization() {
+    return DefaultScope.INSTANCE.getNode(SonarLintCorePlugin.UI_PLUGIN_ID);
   }
 }

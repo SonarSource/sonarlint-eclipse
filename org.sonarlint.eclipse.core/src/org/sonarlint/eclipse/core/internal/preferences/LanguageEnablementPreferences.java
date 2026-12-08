@@ -20,12 +20,11 @@
 package org.sonarlint.eclipse.core.internal.preferences;
 
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.eclipse.core.runtime.preferences.ConfigurationScope;
+import org.eclipse.core.runtime.preferences.DefaultScope;
 import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.jdt.annotation.Nullable;
 import org.osgi.service.prefs.BackingStoreException;
@@ -38,7 +37,9 @@ import org.sonarsource.sonarlint.core.rpc.protocol.common.Language;
 /**
  * Global language enablement, shared by every project.
  * <p>
- * The preference is absent until the user changes it. Absence enables every standalone language.
+ * The preference is absent until the user changes it. Absence enables only the {@link #defaultEnabledLanguages() default
+ * languages}, so the backend downloads just the analyzers this IDE needs out of the box. A selection equal to the default
+ * is not stored, so it keeps following the default when JDT or CDT is installed or removed.
  * Connected-only languages are not stored. An empty value means the user turned every standalone language off.
  * Values are {@link SonarLintLanguage} enum names.
  * Dismissed enablement suggestions are stored the same way and are not asked again.
@@ -48,17 +49,11 @@ public final class LanguageEnablementPreferences {
   public static final String PREF_ENABLED_LANGUAGES = "enabledLanguages";
   public static final String PREF_DISMISSED_LANGUAGE_SUGGESTIONS = "dismissedLanguageSuggestions";
 
-  private LanguageEnablementPreferences() {
-  }
+  /** Default candidates. Java, C and C++ are kept only when the JDT or CDT configurator provides them. JSP is not a default. */
+  private static final Set<SonarLintLanguage> DEFAULT_LANGUAGE_CANDIDATES = EnumSet.of(SonarLintLanguage.SECRETS, SonarLintLanguage.JAVA,
+    SonarLintLanguage.C, SonarLintLanguage.CPP);
 
-  /**
-   * Languages this IDE declares as supported: the standalone catalog plus languages that are only available once a
-   * project is bound.
-   */
-  public static List<SonarLintLanguage> supportedLanguages() {
-    return supportedLanguageSet().stream()
-      .sorted(Comparator.comparing(LanguageEnablementPreferences::label))
-      .collect(Collectors.toList());
+  private LanguageEnablementPreferences() {
   }
 
   public static String label(SonarLintLanguage language) {
@@ -82,20 +77,39 @@ public final class LanguageEnablementPreferences {
   }
 
   public static boolean isEnabled(SonarLintLanguage language) {
-    if (!SonarLintUtils.getStandaloneEnabledLanguages().contains(language)) {
-      return false;
-    }
-    var persisted = getPersistedEnabledLanguages();
-    return persisted == null || persisted.contains(language);
+    return effectiveEnabledLanguages().contains(language);
   }
 
   /**
-   * Languages checked on the preferences page. A missing preference means every standalone language.
+   * Languages enabled until the user customizes the selection: Secrets, plus Java when JDT is installed and C/C++ when
+   * CDT is installed. Never every standalone language, so only the analyzers needed are downloaded.
+   * A product or plugin customization of {@code org.sonarlint.eclipse.ui/enabledLanguages} replaces this default.
+   */
+  public static Set<SonarLintLanguage> defaultEnabledLanguages() {
+    var standalone = SonarLintUtils.getStandaloneEnabledLanguages();
+    var customized = DefaultScope.INSTANCE.getNode(SonarLintCorePlugin.UI_PLUGIN_ID).get(PREF_ENABLED_LANGUAGES, null);
+    if (customized != null) {
+      var languages = parse(customized);
+      languages.retainAll(standalone);
+      return Set.copyOf(languages);
+    }
+    return defaultEnabledLanguages(standalone);
+  }
+
+  /** Default for the given standalone catalog, ignoring any plugin customization. Public for tests in another bundle. */
+  public static Set<SonarLintLanguage> defaultEnabledLanguages(Set<SonarLintLanguage> standaloneLanguages) {
+    var defaults = EnumSet.copyOf(DEFAULT_LANGUAGE_CANDIDATES);
+    defaults.retainAll(standaloneLanguages);
+    return Set.copyOf(defaults);
+  }
+
+  /**
+   * Languages checked on the preferences page. A missing preference means the {@link #defaultEnabledLanguages() default}.
    */
   public static Set<SonarLintLanguage> effectiveEnabledLanguages() {
     var persisted = getPersistedEnabledLanguages();
     if (persisted == null) {
-      return Set.copyOf(SonarLintUtils.getStandaloneEnabledLanguages());
+      return defaultEnabledLanguages();
     }
     var enabled = EnumSet.noneOf(SonarLintLanguage.class);
     enabled.addAll(persisted);
@@ -104,38 +118,33 @@ public final class LanguageEnablementPreferences {
   }
 
   /**
-   * Selection passed to the backend. {@code null} enables every supported language. An empty set disables every language.
+   * Selection passed to the backend. Always explicit: the backend enables every supported language for {@code null},
+   * which is never what this IDE wants. An empty set disables every language.
    */
-  @Nullable
-  public static Set<Language> persistedEnabledRpcLanguages() {
-    var persisted = getPersistedEnabledLanguages();
-    return persisted == null ? null : toRpc(persisted);
+  public static Set<Language> enabledRpcLanguages() {
+    return toRpc(effectiveEnabledLanguages());
   }
 
   /**
-   * Stores the standalone languages in {@code checked}. Connected-only languages are dropped. When the selection
-   * covers every standalone language the preference is removed, restoring the default.
+   * Stores the standalone languages in {@code checked}. Connected-only languages are dropped. When the selection equals
+   * the default the preference is removed, so it keeps following the default.
    */
   public static void saveSelection(Set<SonarLintLanguage> checked) {
     var standalone = SonarLintUtils.getStandaloneEnabledLanguages();
     var stored = EnumSet.noneOf(SonarLintLanguage.class);
     stored.addAll(checked);
     stored.retainAll(standalone);
-    if (stored.containsAll(standalone)) {
+    if (stored.equals(defaultEnabledLanguages())) {
       storeEnabled(null);
       return;
     }
     storeEnabled(stored);
   }
 
-  /** Adds languages to an explicit selection. Does nothing when the user has not customized enablement. */
+  /** Adds languages to the current selection, which is the default when the user has not customized it. */
   public static void enable(Collection<SonarLintLanguage> languages) {
-    var current = getPersistedEnabledLanguages();
-    if (current == null) {
-      return;
-    }
     var next = EnumSet.noneOf(SonarLintLanguage.class);
-    next.addAll(current);
+    next.addAll(effectiveEnabledLanguages());
     next.addAll(languages);
     saveSelection(next);
   }
@@ -154,13 +163,6 @@ public final class LanguageEnablementPreferences {
     var node = preferences();
     node.put(PREF_DISMISSED_LANGUAGE_SUGGESTIONS, join(dismissed));
     flush(node, PREF_DISMISSED_LANGUAGE_SUGGESTIONS);
-  }
-
-  private static Set<SonarLintLanguage> supportedLanguageSet() {
-    var languages = EnumSet.noneOf(SonarLintLanguage.class);
-    languages.addAll(SonarLintUtils.getStandaloneEnabledLanguages());
-    languages.addAll(SonarLintUtils.getConnectedEnabledLanguages());
-    return languages;
   }
 
   private static Set<SonarLintLanguage> dismissedLanguages() {
@@ -199,7 +201,8 @@ public final class LanguageEnablementPreferences {
     return languages.stream().map(Enum::name).sorted().collect(Collectors.joining(","));
   }
 
-  private static Set<Language> toRpc(Collection<SonarLintLanguage> languages) {
+  /** Converts to the RPC catalog. A language the backend does not know is left out. */
+  public static Set<Language> toRpc(Collection<SonarLintLanguage> languages) {
     var rpcLanguages = EnumSet.noneOf(Language.class);
     for (var language : languages) {
       try {
