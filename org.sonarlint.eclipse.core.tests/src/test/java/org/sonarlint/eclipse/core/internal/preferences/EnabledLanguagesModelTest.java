@@ -37,6 +37,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class EnabledLanguagesModelTest {
 
   private static final Set<Language> STANDALONE = EnumSet.of(Language.C, Language.CPP, Language.JAVA, Language.PYTHON, Language.SECRETS, Language.XML);
+  private static final Set<Language> DEFAULTS = EnumSet.of(Language.C, Language.CPP, Language.JAVA, Language.SECRETS);
+  private static final String BOUND_SCOPE = "bound-scope";
 
   @Test
   public void disclaimer_matches_the_standalone_scope() {
@@ -111,10 +113,30 @@ public class EnabledLanguagesModelTest {
     var model = model(EnumSet.of(Language.PYTHON));
     model.show(List.of(status(Language.PYTHON, "Python", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED)));
 
-    model.applyUpdate("bound-scope", List.of(status(Language.PYTHON, "Python", PluginStateDto.FAILED, ArtifactSourceDto.ON_DEMAND)));
+    model.applyUpdate(BOUND_SCOPE, List.of(status(Language.PYTHON, "Python", PluginStateDto.FAILED, ArtifactSourceDto.ON_DEMAND)));
 
     assertThat(model.row(Language.PYTHON).statusLabel()).isEqualTo("Active");
     assertThat(model.row(Language.PYTHON).tone()).isEqualTo(Tone.ACTIVE);
+  }
+
+  @Test
+  public void an_unbound_project_update_refreshes_the_standalone_statuses() {
+    var model = model(EnumSet.of(Language.PYTHON));
+    model.show(List.of(status(Language.PYTHON, "Python", PluginStateDto.DOWNLOADING, ArtifactSourceDto.ON_DEMAND)));
+
+    model.applyUpdate("unbound-scope", List.of(status(Language.PYTHON, "Python", PluginStateDto.ACTIVE, ArtifactSourceDto.ON_DEMAND)));
+
+    assertThat(model.row(Language.PYTHON).statusLabel()).isEqualTo("Active");
+  }
+
+  @Test
+  public void a_scope_of_no_project_is_treated_as_standalone_by_default() {
+    var model = new EnabledLanguagesModel(STANDALONE, DEFAULTS, EnumSet.of(Language.PYTHON));
+    model.show(List.of(status(Language.PYTHON, "Python", PluginStateDto.DOWNLOADING, ArtifactSourceDto.ON_DEMAND)));
+
+    model.applyUpdate("file:///no/such/project", List.of(status(Language.PYTHON, "Python", PluginStateDto.ACTIVE, ArtifactSourceDto.ON_DEMAND)));
+
+    assertThat(model.row(Language.PYTHON).statusLabel()).isEqualTo("Active");
   }
 
   @Test
@@ -133,23 +155,36 @@ public class EnabledLanguagesModelTest {
   }
 
   @Test
-  public void restore_defaults_checks_every_standalone_language() {
-    var model = model(EnumSet.of(Language.SECRETS));
+  public void restore_defaults_checks_only_the_default_languages() {
+    var model = model(EnumSet.of(Language.PYTHON, Language.SECRETS));
     model.show(List.of(
       status(Language.SECRETS, "Secrets", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED),
-      status(Language.PYTHON, "Python", PluginStateDto.DISABLED, ArtifactSourceDto.EMBEDDED)));
+      status(Language.PYTHON, "Python", PluginStateDto.ACTIVE, ArtifactSourceDto.EMBEDDED),
+      status(Language.JAVA, "Java", PluginStateDto.DISABLED, ArtifactSourceDto.EMBEDDED)));
 
     model.restoreDefaults();
 
     assertThat(model.row(Language.SECRETS).checked()).isTrue();
     assertThat(model.row(Language.SECRETS).pending()).isNull();
-    assertThat(model.row(Language.PYTHON).checked()).isTrue();
-    assertThat(model.row(Language.PYTHON).pending()).isEqualTo(Pending.WILL_ENABLE);
-    assertThat(model.selectedLanguages()).containsExactlyInAnyOrderElementsOf(STANDALONE);
+    assertThat(model.row(Language.JAVA).checked()).isTrue();
+    assertThat(model.row(Language.JAVA).pending()).isEqualTo(Pending.WILL_ENABLE);
+    assertThat(model.row(Language.PYTHON).checked()).isFalse();
+    assertThat(model.row(Language.PYTHON).pending()).isEqualTo(Pending.WILL_DISABLE);
+    assertThat(model.selectedLanguages()).containsExactlyInAnyOrderElementsOf(DEFAULTS);
+  }
+
+  @Test
+  public void restore_defaults_ignores_default_languages_this_ide_cannot_analyze() {
+    var model = new EnabledLanguagesModel(EnumSet.of(Language.PYTHON, Language.SECRETS), DEFAULTS, EnumSet.of(Language.PYTHON),
+      BOUND_SCOPE::equals);
+
+    model.restoreDefaults();
+
+    assertThat(model.selectedLanguages()).containsExactly(Language.SECRETS);
   }
 
   private static EnabledLanguagesModel model(Set<Language> saved) {
-    return new EnabledLanguagesModel(STANDALONE, saved);
+    return new EnabledLanguagesModel(STANDALONE, DEFAULTS, saved, BOUND_SCOPE::equals);
   }
 
   private static List<String> names(EnabledLanguagesModel model) {
