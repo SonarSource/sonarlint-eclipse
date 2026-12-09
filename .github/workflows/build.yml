@@ -109,7 +109,7 @@ jobs:
         shell: bash
         run: .github/scripts/install-dependencies.sh
 
-      - name: Setup Maven Toolchains (JDK 11/17/21)
+      - name: Setup Maven Toolchains (JDK 11/17/21/25)
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 
@@ -197,15 +197,15 @@ jobs:
         include:
           - SQ_VERSION: 'LATEST_RELEASE[2025.1]'
             QA_CATEGORY: 'LATEST_RELEASE_2025_1'
-            JAVA_VERSION: '21'
+            JAVA_VERSION: '25'
             TARGET_PLATFORM: 'latest-java-21'
           - SQ_VERSION: 'LATEST_RELEASE'
             QA_CATEGORY: 'LATEST_RELEASE'
-            JAVA_VERSION: '21'
+            JAVA_VERSION: '25'
             TARGET_PLATFORM: 'latest-java-21'
           - SQ_VERSION: 'DEV'
             QA_CATEGORY: 'DEV'
-            JAVA_VERSION: '21'
+            JAVA_VERSION: '25'
             TARGET_PLATFORM: 'latest-java-21'
     env:
       DISPLAY: :10
@@ -243,7 +243,7 @@ jobs:
         shell: bash
         run: .github/scripts/install-dependencies.sh
 
-      - name: Setup Maven Toolchains (JDK 11/17/21)
+      - name: Setup Maven Toolchains (JDK 11/17/21/25)
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 
@@ -254,7 +254,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$JAVA_VERSION" in
-            11 | 17 | 21) ;;
+            11 | 17 | 21 | 25) ;;
             *) echo "Unsupported matrix Java version: $JAVA_VERSION" >&2; exit 1 ;;
           esac
           JAVA_HOME_SELECTED="$(mise where "java@$JAVA_VERSION")"
@@ -416,7 +416,7 @@ jobs:
         shell: bash
         run: .github/scripts/install-dependencies.sh
 
-      - name: Setup Maven Toolchains (JDK 11/17/21)
+      - name: Setup Maven Toolchains (JDK 11/17/21/25)
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 
@@ -568,7 +568,7 @@ jobs:
         shell: bash
         run: .github/scripts/install-dependencies.sh
 
-      - name: Setup Maven Toolchains (JDK 11/17/21)
+      - name: Setup Maven Toolchains (JDK 11/17/21/25)
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 
@@ -715,7 +715,7 @@ jobs:
         shell: bash
         run: .github/scripts/install-dependencies.sh
 
-      - name: Setup Maven Toolchains (JDK 11/17/21)
+      - name: Setup Maven Toolchains (JDK 11/17/21/25)
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 
@@ -853,7 +853,7 @@ jobs:
         with:
           version: 2025.9.12
 
-      - name: Setup Maven Toolchains (JDK 11/17/21)
+      - name: Setup Maven Toolchains (JDK 11/17/21/25)
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 
