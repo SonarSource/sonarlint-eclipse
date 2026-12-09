@@ -21,7 +21,7 @@ for Eclipse project directory.
 cd $SONARLINT_FOR_ECLIPSE_FOLDER
 mvn clean verify -DskipTests
 cd its/
-mvn clean verify -Dtarget.platform=latest-java-21 -Dtycho.localArtifacts=ignore -Dsonarlint-eclipse.p2.url="file://{path to repo}/org.sonarlint.eclipse.site/target/repository" -DskipTests
+mvn clean verify -Dtarget.platform=latest-java-25 -Dtycho.localArtifacts=ignore -Dsonarlint-eclipse.p2.url="file://{path to repo}/org.sonarlint.eclipse.site/target/repository" -DskipTests
 ```
 
 When all the projects are opened inside Eclipse and the target platform correctly configured, this is done in the
@@ -45,7 +45,7 @@ for Eclipse project directory. For Standalone Mode all target platforms are usef
 `ibuilds` target platform must be used.
 
 ```
-mvn clean verify -Dtarget.platform=latest-java-21 -Dtycho.localArtifacts=ignore -Dsonarlint-eclipse.p2.url="file://{path to repo}/org.sonarlint.eclipse.site/target/repository" -P \!connectedModeSc,\!connectedModeSq,\!cdtIntegration
+mvn clean verify -Dtarget.platform=latest-java-25 -Dtycho.localArtifacts=ignore -Dsonarlint-eclipse.p2.url="file://{path to repo}/org.sonarlint.eclipse.site/target/repository" -P \!connectedModeSc,\!connectedModeSq,\!cdtIntegration
 ```
 
 ### Connected Mode (SonarQube Server)
@@ -63,7 +63,7 @@ instance provided via [Orchestrator](https://github.com/SonarSource/orchestrator
 the latest supported version and the currently in-development version (of SonarQube Server).
 
 ```
-mvn clean verify -Dtarget.platform=latest-java-21 -Dtycho.localArtifacts=ignore -Dsonarlint-eclipse.p2.url="file://{path to repo}/org.sonarlint.eclipse.site/target/repository" -P \!standaloneMode,\!connectedModeSc,\!cdtIntegration
+mvn clean verify -Dtarget.platform=latest-java-25 -Dtycho.localArtifacts=ignore -Dsonarlint-eclipse.p2.url="file://{path to repo}/org.sonarlint.eclipse.site/target/repository" -P \!standaloneMode,\!connectedModeSc,\!cdtIntegration
 ```
 
 ### Connected Mode (SonarQube Cloud)
@@ -75,13 +75,13 @@ Mode and the Connected Mode with SonarQube Server and the integration into CDT.
 The target platform provided must be one of the supported in the `target-platforms` folder inside the main SonarQube
 for Eclipse project directory. Compared to the integration tests for the Connected Mode with SonarQube Cloud there is
 no dependency on the Java version and the CI/CD pipeline will run against the latest one linked to the Eclipse IDE that
-is shipped with Java 21 (the current Java runtime used for upcoming releases as well).
+is shipped with Java 25 (the current Java runtime used for upcoming releases as well).
 
 Due to us requiring the token for the SonarQube Cloud staging environment, we have to pass it directly to the command
 as the Eclipse IDE runtime won't pick it up otherwise via `System.getenv("SONARCLOUD_IT_TOKEN")`!
 
 ```
-env SONARCLOUD_IT_TOKEN=$SONARCLOUD_IT_TOKEN mvn clean verify -Dtarget.platform=latest-java-21 -Dtycho.localArtifacts=ignore -Dsonarlint-eclipse.p2.url="file://{path to repo}/org.sonarlint.eclipse.site/target/repository" -P \!standaloneMode,\!connectedModeSq,\!cdtIntegration
+env SONARCLOUD_IT_TOKEN=$SONARCLOUD_IT_TOKEN mvn clean verify -Dtarget.platform=latest-java-25 -Dtycho.localArtifacts=ignore -Dsonarlint-eclipse.p2.url="file://{path to repo}/org.sonarlint.eclipse.site/target/repository" -P \!standaloneMode,\!connectedModeSq,\!cdtIntegration
 ```
 
 ### CDT integration
@@ -95,5 +95,5 @@ for Eclipse project directory. For the integration into CDT, all target platform
 compatibility the `ibuilds` target platform must be used.
 
 ```
-mvn clean verify -Dtarget.platform=latest-java-21 -Dtycho.localArtifacts=ignore -Dsonarlint-eclipse.p2.url="file://{path to repo}/org.sonarlint.eclipse.site/target/repository" -P \!standaloneMode,\!connectedModeSc,\!connectedModeSq
+mvn clean verify -Dtarget.platform=latest-java-25 -Dtycho.localArtifacts=ignore -Dsonarlint-eclipse.p2.url="file://{path to repo}/org.sonarlint.eclipse.site/target/repository" -P \!standaloneMode,\!connectedModeSc,\!connectedModeSq
 ```

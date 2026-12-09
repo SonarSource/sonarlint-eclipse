@@ -109,7 +109,7 @@ jobs:
         shell: bash
         run: .github/scripts/install-dependencies.sh
 
-      - name: Setup Maven Toolchains (JDK 11/17/21)
+      - name: Setup Maven Toolchains (JDK 11/17/21/25)
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 
@@ -197,19 +197,21 @@ jobs:
         include:
           - SQ_VERSION: 'LATEST_RELEASE[2025.1]'
             QA_CATEGORY: 'LATEST_RELEASE_2025_1'
-            JAVA_VERSION: '21'
-            TARGET_PLATFORM: 'latest-java-21'
+            JAVA_VERSION: '25'
+            TARGET_PLATFORM: 'latest-java-25'
           - SQ_VERSION: 'LATEST_RELEASE'
             QA_CATEGORY: 'LATEST_RELEASE'
-            JAVA_VERSION: '21'
-            TARGET_PLATFORM: 'latest-java-21'
+            JAVA_VERSION: '25'
+            TARGET_PLATFORM: 'latest-java-25'
           - SQ_VERSION: 'DEV'
             QA_CATEGORY: 'DEV'
-            JAVA_VERSION: '21'
-            TARGET_PLATFORM: 'latest-java-21'
+            JAVA_VERSION: '25'
+            TARGET_PLATFORM: 'latest-java-25'
     env:
       DISPLAY: :10
-      MAVEN_OPTS: -Xmx3072m
+      # The Eclipse 2026-12 p2 metadata (content.xml) is larger than the default JAXP entity size limits and
+      # fails with JAXP00010003 while the target platform is resolved, so the limits are lifted for this target.
+      MAVEN_OPTS: -Xmx3072m -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
     steps:
       - uses: actions/checkout@v5
 
@@ -243,7 +245,7 @@ jobs:
         shell: bash
         run: .github/scripts/install-dependencies.sh
 
-      - name: Setup Maven Toolchains (JDK 11/17/21)
+      - name: Setup Maven Toolchains (JDK 11/17/21/25)
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 
@@ -254,7 +256,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$JAVA_VERSION" in
-            11 | 17 | 21) ;;
+            11 | 17 | 21 | 25) ;;
             *) echo "Unsupported matrix Java version: $JAVA_VERSION" >&2; exit 1 ;;
           esac
           JAVA_HOME_SELECTED="$(mise where "java@$JAVA_VERSION")"
@@ -403,7 +405,9 @@ jobs:
           - SQC_REGION: 'US'
     env:
       DISPLAY: :10
-      MAVEN_OPTS: -Xmx3072m
+      # The Eclipse 2026-12 p2 metadata (content.xml) is larger than the default JAXP entity size limits and
+      # fails with JAXP00010003 while the target platform is resolved, so the limits are lifted for this target.
+      MAVEN_OPTS: -Xmx3072m -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
 
     steps:
       - uses: actions/checkout@v5
@@ -416,7 +420,7 @@ jobs:
         shell: bash
         run: .github/scripts/install-dependencies.sh
 
-      - name: Setup Maven Toolchains (JDK 11/17/21)
+      - name: Setup Maven Toolchains (JDK 11/17/21/25)
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 
@@ -431,7 +435,7 @@ jobs:
           common-mvn-flags: -Declipse.p2.mirrors=false -Dmaven.install.skip=true -Dsonar.skip=true --batch-mode --no-transfer-progress --errors --fail-at-end
 
       - name: Setup settings.xml
-        run: .github/scripts/setup-settings-xml.sh latest-java-21
+        run: .github/scripts/setup-settings-xml.sh latest-java-25
 
       - name: Download site artifact
         uses: actions/download-artifact@v4.1.8
@@ -478,11 +482,11 @@ jobs:
           SONARCLOUD_IT_TOKEN_US: ${{ fromJSON(steps.secrets.outputs.vault).SONARCLOUD_IT_TOKEN_US }}
         run: |
           set -euo pipefail
-          echo "Run ITs on Eclipse latest Java 21 target with SonarCloud ${SQC_REGION}"
+          echo "Run ITs on Eclipse latest Java 25 target with SonarCloud ${SQC_REGION}"
           mvn -B -e -V org.jacoco:jacoco-maven-plugin:prepare-agent verify \
             -P coverage,\!standaloneMode,\!connectedModeSq,\!cdtIntegration \
             -Declipse.p2.mirrors=false \
-            -Dtarget.platform=latest-java-21 \
+            -Dtarget.platform=latest-java-25 \
             -Dtycho.localArtifacts=ignore \
             -Dsonarlint-eclipse.p2.url="file://${P2_DIR}" \
             -Dsonar.region=${SQC_REGION} \
@@ -552,10 +556,12 @@ jobs:
       matrix:
         include:
           - TARGET_PLATFORM: 'oldest-java-11_e417'
-          - TARGET_PLATFORM: 'latest-java-21'
+          - TARGET_PLATFORM: 'latest-java-25'
     env:
       DISPLAY: :10
-      MAVEN_OPTS: -Xmx3072m
+      # The Eclipse 2026-12 p2 metadata (content.xml) is larger than the default JAXP entity size limits and
+      # fails with JAXP00010003 while the target platform is resolved. Only the latest target needs the limits lifted.
+      MAVEN_OPTS: -Xmx3072m ${{ matrix.TARGET_PLATFORM == 'latest-java-25' && '-Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0' || '' }}
 
     steps:
       - uses: actions/checkout@v5
@@ -568,7 +574,7 @@ jobs:
         shell: bash
         run: .github/scripts/install-dependencies.sh
 
-      - name: Setup Maven Toolchains (JDK 11/17/21)
+      - name: Setup Maven Toolchains (JDK 11/17/21/25)
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 
@@ -699,10 +705,12 @@ jobs:
       matrix:
         include:
           - TARGET_PLATFORM: 'oldest-java-11_e417'
-          - TARGET_PLATFORM: 'latest-java-21'
+          - TARGET_PLATFORM: 'latest-java-25'
     env:
       DISPLAY: :10
-      MAVEN_OPTS: -Xmx3072m
+      # The Eclipse 2026-12 p2 metadata (content.xml) is larger than the default JAXP entity size limits and
+      # fails with JAXP00010003 while the target platform is resolved. Only the latest target needs the limits lifted.
+      MAVEN_OPTS: -Xmx3072m ${{ matrix.TARGET_PLATFORM == 'latest-java-25' && '-Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0' || '' }}
 
     steps:
       - uses: actions/checkout@v5
@@ -715,7 +723,7 @@ jobs:
         shell: bash
         run: .github/scripts/install-dependencies.sh
 
-      - name: Setup Maven Toolchains (JDK 11/17/21)
+      - name: Setup Maven Toolchains (JDK 11/17/21/25)
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 
@@ -853,7 +861,7 @@ jobs:
         with:
           version: 2025.9.12
 
-      - name: Setup Maven Toolchains (JDK 11/17/21)
+      - name: Setup Maven Toolchains (JDK 11/17/21/25)
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 

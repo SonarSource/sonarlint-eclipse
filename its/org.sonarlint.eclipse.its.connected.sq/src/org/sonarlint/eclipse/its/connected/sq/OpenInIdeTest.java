@@ -83,6 +83,8 @@ public class OpenInIdeTest extends AbstractSonarQubeConnectedModeTest {
     .setEdition(Edition.DEVELOPER)
     .activateLicense()
     .setSonarVersion(System.getProperty("sonar.runtimeVersion", "LATEST_RELEASE"))
+    // The SonarQube server does not support the Java 25 used to run the Eclipse under test: start it with Java 21 when available
+    .setOrchestratorProperty("java.home", System.getenv().getOrDefault("JAVA_HOME_21_X64", System.getProperty("java.home")))
     // Ensure SSE are processed correctly just after SQ startup
     .setServerProperty("sonar.pushevents.polling.initial.delay", "2")
     .setServerProperty("sonar.pushevents.polling.period", "1")

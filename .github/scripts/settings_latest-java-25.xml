@@ -21,7 +21,7 @@
         </httpHeaders>
       </configuration>
     </server>
-    <!-- latest-java-21.target -->
+    <!-- latest-java-25.target -->
     <server>
       <id>eclipse-releases-latest</id>
       <username>${env.ARTIFACTORY_USERNAME}</username>
@@ -71,7 +71,7 @@
             <updatePolicy>never</updatePolicy>
           </snapshots>
         </repository>
-        <!-- latest-java-21.target -->
+        <!-- latest-java-25.target -->
         <repository>
           <id>eclipse-releases-latest</id>
           <name>SonarSource Eclipse Latest Repository</name>
