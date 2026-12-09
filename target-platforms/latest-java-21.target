@@ -5,15 +5,15 @@
     <location type="Target" uri="file:${project_loc:/org.sonarlint.eclipse.its}/../target-platforms/commons-its.target" />
     
     <location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
-      <unit id="org.eclipse.cdt.feature.group" version="12.6.0.202608191700" />
-      <unit id="org.eclipse.jdt.feature.group" version="3.20.700.v20260828-1142" />
-      <unit id="org.eclipse.m2e.feature.feature.group" version="2.11.0.20260815-0704" />
-      <unit id="org.eclipse.platform.ide" version="4.41.0.I20260828-1142" />
+      <unit id="org.eclipse.cdt.feature.group" version="12.7.0.202612011729" />
+      <unit id="org.eclipse.jdt.feature.group" version="3.20.800.v20261125-2300" />
+      <unit id="org.eclipse.m2e.feature.feature.group" version="2.11.100.20261202-0944" />
+      <unit id="org.eclipse.platform.ide" version="4.42.0.I20261125-2300" />
       <unit id="org.eclipse.wst.jsdt.feature.feature.group" version="2.4.500.v202307190318" />
-      <unit id="org.eclipse.pde.feature.group" version="3.16.800.v20260828-1142" />
-      <unit id="org.eclipse.wildwebdeveloper.embedder.node.feature.feature.group" version="1.2.6.202608111102" />
+      <unit id="org.eclipse.pde.feature.group" version="3.16.900.v20261125-2300" />
+      <unit id="org.eclipse.wildwebdeveloper.embedder.node.feature.feature.group" version="1.2.9.202611111951" />
       <!-- Needed to build the test environment -->
-      <unit id="org.eclipse.equinox.executable.feature.group" version="3.8.3400.v20260804-1928" />
+      <unit id="org.eclipse.equinox.executable.feature.group" version="3.8.3500.v20261112-0743" />
       <repository id="eclipse-releases-latest" location="https://repox.jfrog.io/artifactory/eclipse-releases-latest/" />
     </location>
 
