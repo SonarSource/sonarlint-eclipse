@@ -71,35 +71,28 @@ public final class EnabledLanguagesModel {
     }
   }
 
-  /** Display state of a row, kept apart from the row identity so constructors stay small. */
-  private static final class Appearance {
+  public static final class Row {
+    private final Language language;
+    private final String name;
+    private final boolean checked;
+    private final boolean editable;
     private final boolean connectedOnly;
     private final String statusLabel;
     private final Tone tone;
     @Nullable
     private final Pending pending;
 
-    private Appearance(boolean connectedOnly, String statusLabel, Tone tone, @Nullable Pending pending) {
-      this.connectedOnly = connectedOnly;
-      this.statusLabel = statusLabel;
-      this.tone = tone;
-      this.pending = pending;
-    }
-  }
-
-  public static final class Row {
-    private final Language language;
-    private final String name;
-    private final boolean checked;
-    private final boolean editable;
-    private final Appearance appearance;
-
-    Row(Language language, String name, boolean checked, boolean editable, Appearance appearance) {
+    // Many parameters on purpose: a holder object would only make the row harder to read
+    Row(Language language, String name, boolean checked, boolean editable, boolean connectedOnly, String statusLabel, Tone tone,
+      @Nullable Pending pending) {
       this.language = language;
       this.name = name;
       this.checked = checked;
       this.editable = editable;
-      this.appearance = appearance;
+      this.connectedOnly = connectedOnly;
+      this.statusLabel = statusLabel;
+      this.tone = tone;
+      this.pending = pending;
     }
 
     public Language language() {
@@ -119,20 +112,20 @@ public final class EnabledLanguagesModel {
     }
 
     public boolean connectedOnly() {
-      return appearance.connectedOnly;
+      return connectedOnly;
     }
 
     public String statusLabel() {
-      return appearance.statusLabel;
+      return statusLabel;
     }
 
     public Tone tone() {
-      return appearance.tone;
+      return tone;
     }
 
     @Nullable
     public Pending pending() {
-      return appearance.pending;
+      return pending;
     }
   }
 
@@ -246,8 +239,8 @@ public final class EnabledLanguagesModel {
     var connectedOnly = isConnectedOnly(status);
     var displayed = displayedState(status);
     var editable = language != null && !connectedOnly && status.getState() != PluginStateDto.PREMIUM && status.getState() != PluginStateDto.UNSUPPORTED;
-    return new Row(language, nameOf(status), isChecked(status), editable,
-      new Appearance(connectedOnly, statusLabel(connectedOnly, displayed), tone(connectedOnly, displayed), pending(status)));
+    return new Row(language, nameOf(status), isChecked(status), editable, connectedOnly, statusLabel(connectedOnly, displayed),
+      tone(connectedOnly, displayed), pending(status));
   }
 
   private boolean isChecked(PluginStatusDto status) {
