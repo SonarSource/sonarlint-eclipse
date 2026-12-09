@@ -67,6 +67,8 @@
 
     <!-- We build everything with Java 11 in order to support more targets -->
     <jdk.min.version>11</jdk.min.version>
+    <!-- Not referenced in this pom: the SonarSource parent pom reads this property to pick the JaCoCo plug-in version.
+         It must support Java 25 class files (0.8.12, the parent default, fails with "Unsupported class file major version 69"). -->
     <version.jacoco.plugin>0.8.14</version.jacoco.plugin>
 
     <!-- Maven plug-ins -->

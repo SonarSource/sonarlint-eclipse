@@ -209,6 +209,8 @@ jobs:
             TARGET_PLATFORM: 'latest-java-25'
     env:
       DISPLAY: :10
+      # The Eclipse 2026-12 p2 metadata (content.xml) is larger than the default JAXP entity size limits and
+      # fails with JAXP00010003 while the target platform is resolved, so the limits are lifted for this target.
       MAVEN_OPTS: -Xmx3072m -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
     steps:
       - uses: actions/checkout@v5
@@ -403,6 +405,8 @@ jobs:
           - SQC_REGION: 'US'
     env:
       DISPLAY: :10
+      # The Eclipse 2026-12 p2 metadata (content.xml) is larger than the default JAXP entity size limits and
+      # fails with JAXP00010003 while the target platform is resolved, so the limits are lifted for this target.
       MAVEN_OPTS: -Xmx3072m -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
 
     steps:
@@ -555,7 +559,9 @@ jobs:
           - TARGET_PLATFORM: 'latest-java-25'
     env:
       DISPLAY: :10
-      MAVEN_OPTS: -Xmx3072m -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
+      # The Eclipse 2026-12 p2 metadata (content.xml) is larger than the default JAXP entity size limits and
+      # fails with JAXP00010003 while the target platform is resolved. Only the latest target needs the limits lifted.
+      MAVEN_OPTS: -Xmx3072m ${{ matrix.TARGET_PLATFORM == 'latest-java-25' && '-Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0' || '' }}
 
     steps:
       - uses: actions/checkout@v5
@@ -702,7 +708,9 @@ jobs:
           - TARGET_PLATFORM: 'latest-java-25'
     env:
       DISPLAY: :10
-      MAVEN_OPTS: -Xmx3072m -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
+      # The Eclipse 2026-12 p2 metadata (content.xml) is larger than the default JAXP entity size limits and
+      # fails with JAXP00010003 while the target platform is resolved. Only the latest target needs the limits lifted.
+      MAVEN_OPTS: -Xmx3072m ${{ matrix.TARGET_PLATFORM == 'latest-java-25' && '-Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0' || '' }}
 
     steps:
       - uses: actions/checkout@v5
