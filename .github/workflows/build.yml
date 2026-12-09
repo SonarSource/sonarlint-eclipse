@@ -198,15 +198,15 @@ jobs:
           - SQ_VERSION: 'LATEST_RELEASE[2025.1]'
             QA_CATEGORY: 'LATEST_RELEASE_2025_1'
             JAVA_VERSION: '25'
-            TARGET_PLATFORM: 'latest-java-21'
+            TARGET_PLATFORM: 'latest-java-25'
           - SQ_VERSION: 'LATEST_RELEASE'
             QA_CATEGORY: 'LATEST_RELEASE'
             JAVA_VERSION: '25'
-            TARGET_PLATFORM: 'latest-java-21'
+            TARGET_PLATFORM: 'latest-java-25'
           - SQ_VERSION: 'DEV'
             QA_CATEGORY: 'DEV'
             JAVA_VERSION: '25'
-            TARGET_PLATFORM: 'latest-java-21'
+            TARGET_PLATFORM: 'latest-java-25'
     env:
       DISPLAY: :10
       MAVEN_OPTS: -Xmx3072m -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
@@ -431,7 +431,7 @@ jobs:
           common-mvn-flags: -Declipse.p2.mirrors=false -Dmaven.install.skip=true -Dsonar.skip=true --batch-mode --no-transfer-progress --errors --fail-at-end
 
       - name: Setup settings.xml
-        run: .github/scripts/setup-settings-xml.sh latest-java-21
+        run: .github/scripts/setup-settings-xml.sh latest-java-25
 
       - name: Download site artifact
         uses: actions/download-artifact@v4.1.8
@@ -482,7 +482,7 @@ jobs:
           mvn -B -e -V org.jacoco:jacoco-maven-plugin:prepare-agent verify \
             -P coverage,\!standaloneMode,\!connectedModeSq,\!cdtIntegration \
             -Declipse.p2.mirrors=false \
-            -Dtarget.platform=latest-java-21 \
+            -Dtarget.platform=latest-java-25 \
             -Dtycho.localArtifacts=ignore \
             -Dsonarlint-eclipse.p2.url="file://${P2_DIR}" \
             -Dsonar.region=${SQC_REGION} \
@@ -552,7 +552,7 @@ jobs:
       matrix:
         include:
           - TARGET_PLATFORM: 'oldest-java-11_e417'
-          - TARGET_PLATFORM: 'latest-java-21'
+          - TARGET_PLATFORM: 'latest-java-25'
     env:
       DISPLAY: :10
       MAVEN_OPTS: -Xmx3072m -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
@@ -699,7 +699,7 @@ jobs:
       matrix:
         include:
           - TARGET_PLATFORM: 'oldest-java-11_e417'
-          - TARGET_PLATFORM: 'latest-java-21'
+          - TARGET_PLATFORM: 'latest-java-25'
     env:
       DISPLAY: :10
       MAVEN_OPTS: -Xmx3072m -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
