@@ -75,7 +75,7 @@ Mode and the Connected Mode with SonarQube Server and the integration into CDT.
 The target platform provided must be one of the supported in the `target-platforms` folder inside the main SonarQube
 for Eclipse project directory. Compared to the integration tests for the Connected Mode with SonarQube Cloud there is
 no dependency on the Java version and the CI/CD pipeline will run against the latest one linked to the Eclipse IDE that
-is shipped with Java 21 (the current Java runtime used for upcoming releases as well).
+is shipped with Java 25 (the current Java runtime used for upcoming releases as well).
 
 Due to us requiring the token for the SonarQube Cloud staging environment, we have to pass it directly to the command
 as the Eclipse IDE runtime won't pick it up otherwise via `System.getenv("SONARCLOUD_IT_TOKEN")`!

@@ -478,7 +478,7 @@ jobs:
           SONARCLOUD_IT_TOKEN_US: ${{ fromJSON(steps.secrets.outputs.vault).SONARCLOUD_IT_TOKEN_US }}
         run: |
           set -euo pipefail
-          echo "Run ITs on Eclipse latest Java 21 target with SonarCloud ${SQC_REGION}"
+          echo "Run ITs on Eclipse latest Java 25 target with SonarCloud ${SQC_REGION}"
           mvn -B -e -V org.jacoco:jacoco-maven-plugin:prepare-agent verify \
             -P coverage,\!standaloneMode,\!connectedModeSq,\!cdtIntegration \
             -Declipse.p2.mirrors=false \
