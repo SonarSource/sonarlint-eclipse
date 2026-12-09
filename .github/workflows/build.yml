@@ -209,7 +209,7 @@ jobs:
             TARGET_PLATFORM: 'latest-java-21'
     env:
       DISPLAY: :10
-      MAVEN_OPTS: -Xmx3072m
+      MAVEN_OPTS: -Xmx3072m -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
     steps:
       - uses: actions/checkout@v5
 
@@ -403,7 +403,7 @@ jobs:
           - SQC_REGION: 'US'
     env:
       DISPLAY: :10
-      MAVEN_OPTS: -Xmx3072m
+      MAVEN_OPTS: -Xmx3072m -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
 
     steps:
       - uses: actions/checkout@v5
@@ -555,7 +555,7 @@ jobs:
           - TARGET_PLATFORM: 'latest-java-21'
     env:
       DISPLAY: :10
-      MAVEN_OPTS: -Xmx3072m
+      MAVEN_OPTS: -Xmx3072m -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
 
     steps:
       - uses: actions/checkout@v5
@@ -702,7 +702,7 @@ jobs:
           - TARGET_PLATFORM: 'latest-java-21'
     env:
       DISPLAY: :10
-      MAVEN_OPTS: -Xmx3072m
+      MAVEN_OPTS: -Xmx3072m -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
 
     steps:
       - uses: actions/checkout@v5
