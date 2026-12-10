@@ -87,7 +87,7 @@
                 <artifactItem>
                   <groupId>org.sonarsource.php</groupId>
                   <artifactId>sonar-php-plugin</artifactId>
-                  <version>4.2.0.27261</version>
+                  <version>4.3.0.27406</version>
                   <type>jar</type>
                 </artifactItem>
                 <artifactItem>
