@@ -149,6 +149,11 @@ public final class LanguageEnablementPreferences {
     saveSelection(next);
   }
 
+  /** Whether enabling the language can be suggested: standalone, not enabled yet, and not dismissed by the user. */
+  public static boolean isSuggestible(SonarLintLanguage language) {
+    return SonarLintUtils.getStandaloneEnabledLanguages().contains(language) && !isEnabled(language) && !isDismissed(language);
+  }
+
   public static boolean isDismissed(SonarLintLanguage language) {
     return dismissedLanguages().contains(language);
   }
