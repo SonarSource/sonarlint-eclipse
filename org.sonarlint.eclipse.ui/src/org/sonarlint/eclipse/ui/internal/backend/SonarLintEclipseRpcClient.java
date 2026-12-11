@@ -41,6 +41,7 @@ import org.sonarlint.eclipse.core.internal.backend.ConfigScopeSynchronizer;
 import org.sonarlint.eclipse.core.internal.backend.SonarLintEclipseHeadlessRpcClient;
 import org.sonarlint.eclipse.core.internal.jobs.AnalysisReadyStatusCache;
 import org.sonarlint.eclipse.core.internal.jobs.TaintIssuesMarkerUpdateJob;
+import org.sonarlint.eclipse.core.internal.preferences.EnabledLanguagesEvents;
 import org.sonarlint.eclipse.core.internal.preferences.SonarLintGlobalConfiguration;
 import org.sonarlint.eclipse.core.internal.telemetry.SonarLintTelemetry;
 import org.sonarlint.eclipse.core.internal.utils.SonarLintUtils;
@@ -80,6 +81,7 @@ import org.sonarsource.sonarlint.core.rpc.protocol.client.connection.ConnectionS
 import org.sonarsource.sonarlint.core.rpc.protocol.client.fix.FixSuggestionDto;
 import org.sonarsource.sonarlint.core.rpc.protocol.client.hotspot.HotspotDetailsDto;
 import org.sonarsource.sonarlint.core.rpc.protocol.client.issue.IssueDetailsDto;
+import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.PluginStatusDto;
 import org.sonarsource.sonarlint.core.rpc.protocol.client.log.LogParams;
 import org.sonarsource.sonarlint.core.rpc.protocol.client.message.MessageType;
 import org.sonarsource.sonarlint.core.rpc.protocol.client.message.ShowSoonUnsupportedMessageParams;
@@ -501,6 +503,16 @@ public class SonarLintEclipseRpcClient extends SonarLintEclipseHeadlessRpcClient
         dialog.open();
       }
     });
+  }
+
+  @Override
+  public void didChangePluginStatuses(String configScopeId, List<PluginStatusDto> pluginStatuses) {
+    var display = Display.getDefault();
+    if (display == null || display.isDisposed()) {
+      EnabledLanguagesEvents.publish(configScopeId, pluginStatuses);
+      return;
+    }
+    display.asyncExec(() -> EnabledLanguagesEvents.publish(configScopeId, pluginStatuses));
   }
 
   @Override
