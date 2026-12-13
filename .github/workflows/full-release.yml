@@ -70,6 +70,7 @@ jobs:
           CURRENT_VERSION: skip
           PROJECT_VERSION: skip
         with:
+          repox-url: https://repox.jfrog.io
           artifactory-reader-role: private-reader
 
       - name: Bump Tycho version
