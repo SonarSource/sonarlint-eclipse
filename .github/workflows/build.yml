@@ -30,7 +30,7 @@ jobs:
         with:
           version: 2025.9.12
 
-      - uses: SonarSource/ci-github-actions/config-maven@v1
+      - uses: SonarSource/ci-github-actions/config-maven@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
         env:
           CURRENT_VERSION: skip
           PROJECT_VERSION: skip
@@ -60,12 +60,12 @@ jobs:
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 
-      - uses: SonarSource/ci-github-actions/get-build-number@v1
+      - uses: SonarSource/ci-github-actions/get-build-number@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
 
       - name: Setup DigiCert Client Tools
-        uses: SonarSource/ci-github-actions/code-signing@v1
+        uses: SonarSource/ci-github-actions/code-signing@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
 
-      - uses: SonarSource/ci-github-actions/config-maven@v1
+      - uses: SonarSource/ci-github-actions/config-maven@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
         env:
           CURRENT_VERSION: skip
           PROJECT_VERSION: skip
@@ -80,7 +80,7 @@ jobs:
       - name: Setup settings.xml
         run: .github/scripts/setup-settings-xml.sh
 
-      - uses: SonarSource/ci-github-actions/build-maven@v1
+      - uses: SonarSource/ci-github-actions/build-maven@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
         with:
           maven-args: -Declipse.p2.mirrors=false -Dcyclonedx.skip=false -DskipTests -Djacoco.append=true -Dsonar.coverage.jacoco.xmlReportPaths=org.sonarlint.eclipse.core.tests/target/site/jacoco-aggregate/jacoco.xml
           artifactory-reader-role: private-reader
@@ -114,11 +114,11 @@ jobs:
         run: .github/scripts/setup-maven-toolchains.sh
 
       - name: Setup DigiCert Client Tools
-        uses: SonarSource/ci-github-actions/code-signing@v1
+        uses: SonarSource/ci-github-actions/code-signing@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
 
-      - uses: SonarSource/ci-github-actions/get-build-number@v1
+      - uses: SonarSource/ci-github-actions/get-build-number@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
 
-      - uses: SonarSource/ci-github-actions/config-maven@v1
+      - uses: SonarSource/ci-github-actions/config-maven@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
         env:
           CURRENT_VERSION: skip
           PROJECT_VERSION: skip
@@ -268,9 +268,9 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_SELECTED" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_SELECTED/bin" >> "$GITHUB_PATH"
 
-      - uses: SonarSource/ci-github-actions/get-build-number@v1
+      - uses: SonarSource/ci-github-actions/get-build-number@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
 
-      - uses: SonarSource/ci-github-actions/config-maven@v1
+      - uses: SonarSource/ci-github-actions/config-maven@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
         env:
           CURRENT_VERSION: skip
           PROJECT_VERSION: skip
@@ -424,9 +424,9 @@ jobs:
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 
-      - uses: SonarSource/ci-github-actions/get-build-number@v1
+      - uses: SonarSource/ci-github-actions/get-build-number@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
 
-      - uses: SonarSource/ci-github-actions/config-maven@v1
+      - uses: SonarSource/ci-github-actions/config-maven@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
         env:
           CURRENT_VERSION: skip
           PROJECT_VERSION: skip
@@ -578,9 +578,9 @@ jobs:
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 
-      - uses: SonarSource/ci-github-actions/get-build-number@v1
+      - uses: SonarSource/ci-github-actions/get-build-number@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
 
-      - uses: SonarSource/ci-github-actions/config-maven@v1
+      - uses: SonarSource/ci-github-actions/config-maven@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
         env:
           CURRENT_VERSION: skip
           PROJECT_VERSION: skip
@@ -727,9 +727,9 @@ jobs:
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
 
-      - uses: SonarSource/ci-github-actions/get-build-number@v1
+      - uses: SonarSource/ci-github-actions/get-build-number@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
 
-      - uses: SonarSource/ci-github-actions/config-maven@v1
+      - uses: SonarSource/ci-github-actions/config-maven@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
         env:
           CURRENT_VERSION: skip
           PROJECT_VERSION: skip
@@ -866,11 +866,11 @@ jobs:
         run: .github/scripts/setup-maven-toolchains.sh
 
       - name: Setup DigiCert Client Tools
-        uses: SonarSource/ci-github-actions/code-signing@v1
+        uses: SonarSource/ci-github-actions/code-signing@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
 
-      - uses: SonarSource/ci-github-actions/get-build-number@v1
+      - uses: SonarSource/ci-github-actions/get-build-number@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
 
-      - uses: SonarSource/ci-github-actions/config-maven@v1
+      - uses: SonarSource/ci-github-actions/config-maven@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
         env:
           CURRENT_VERSION: skip
           PROJECT_VERSION: skip
@@ -913,7 +913,7 @@ jobs:
       - name: Set project version
         run: .github/scripts/set_maven_build_version.sh
 
-      - uses: SonarSource/ci-github-actions/build-maven@v1
+      - uses: SonarSource/ci-github-actions/build-maven@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
         env:
           GITHUB_TOKEN: ${{ fromJSON(steps.secrets-gh.outputs.vault).GITHUB_TOKEN }}
         with:
@@ -972,7 +972,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: SonarSource/ci-github-actions/promote@v1
+      - uses: SonarSource/ci-github-actions/promote@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
         with:
           promote-pull-request: true
 

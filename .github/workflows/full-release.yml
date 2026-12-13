@@ -65,7 +65,7 @@ jobs:
         run: .github/scripts/setup-maven-toolchains.sh
 
       # Resolve dependencies through Artifactory instead of hitting Maven Central directly (avoids HTTP 429)
-      - uses: SonarSource/ci-github-actions/config-maven@v1
+      - uses: SonarSource/ci-github-actions/config-maven@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
         env:
           CURRENT_VERSION: skip
           PROJECT_VERSION: skip
