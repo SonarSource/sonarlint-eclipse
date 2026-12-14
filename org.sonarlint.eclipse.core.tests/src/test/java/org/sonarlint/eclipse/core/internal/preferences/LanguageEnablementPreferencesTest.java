@@ -179,10 +179,58 @@ public class LanguageEnablementPreferencesTest extends SonarTestCase {
   }
 
   @Test
+  public void enable_unions_into_the_persisted_set() {
+    LanguageEnablementPreferences.saveSelection(Set.of(SonarLintLanguage.PYTHON));
+
+    LanguageEnablementPreferences.enable(Set.of(SonarLintLanguage.JS, SonarLintLanguage.TS));
+
+    assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages())
+      .containsExactlyInAnyOrder(SonarLintLanguage.PYTHON, SonarLintLanguage.JS, SonarLintLanguage.TS);
+  }
+
+  @Test
+  public void enable_keeps_the_selection_stored_when_it_matches_the_default() {
+    var rest = EnumSet.noneOf(SonarLintLanguage.class);
+    rest.addAll(LanguageEnablementPreferences.defaultEnabledLanguages());
+    rest.remove(SonarLintLanguage.SECRETS);
+    LanguageEnablementPreferences.saveSelection(rest);
+    assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages()).isNotNull();
+
+    LanguageEnablementPreferences.enable(Set.of(SonarLintLanguage.SECRETS));
+
+    assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages())
+      .containsExactlyInAnyOrderElementsOf(LanguageEnablementPreferences.defaultEnabledLanguages());
+  }
+
+  @Test
   public void unknown_names_are_ignored() {
     preferences().put(LanguageEnablementPreferences.PREF_ENABLED_LANGUAGES, "PYTHON,NOT_A_LANGUAGE");
 
     assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages()).containsExactly(SonarLintLanguage.PYTHON);
+  }
+
+  @Test
+  public void dismissals_are_stored_by_enum_name() {
+    assertThat(LanguageEnablementPreferences.isDismissed(SonarLintLanguage.PYTHON)).isFalse();
+
+    LanguageEnablementPreferences.dismiss(Set.of(SonarLintLanguage.KOTLIN, SonarLintLanguage.PYTHON));
+
+    assertThat(LanguageEnablementPreferences.isDismissed(SonarLintLanguage.PYTHON)).isTrue();
+    assertThat(LanguageEnablementPreferences.isDismissed(SonarLintLanguage.KOTLIN)).isTrue();
+    assertThat(LanguageEnablementPreferences.isDismissed(SonarLintLanguage.PHP)).isFalse();
+    assertThat(preferences().get(LanguageEnablementPreferences.PREF_DISMISSED_LANGUAGE_SUGGESTIONS, null))
+      .isEqualTo("KOTLIN,PYTHON");
+  }
+
+  @Test
+  public void only_standalone_languages_that_are_neither_enabled_nor_dismissed_are_suggestible() {
+    assertThat(LanguageEnablementPreferences.isSuggestible(SonarLintLanguage.PYTHON)).isTrue();
+    assertThat(LanguageEnablementPreferences.isSuggestible(SonarLintLanguage.SECRETS)).isFalse();
+    assertThat(LanguageEnablementPreferences.isSuggestible(SonarLintLanguage.KOTLIN)).isFalse();
+
+    LanguageEnablementPreferences.dismiss(Set.of(SonarLintLanguage.PYTHON));
+
+    assertThat(LanguageEnablementPreferences.isSuggestible(SonarLintLanguage.PYTHON)).isFalse();
   }
 
   private static org.eclipse.core.runtime.preferences.IEclipsePreferences preferences() {
