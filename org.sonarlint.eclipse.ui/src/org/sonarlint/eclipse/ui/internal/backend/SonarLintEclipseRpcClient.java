@@ -520,8 +520,7 @@ public class SonarLintEclipseRpcClient extends SonarLintEclipseHeadlessRpcClient
     if (toSuggest.isEmpty()) {
       return;
     }
-    var projectName = SonarLintUtils.tryResolveProject(configurationScopeId).map(ISonarLintProject::getName).orElse(null);
-    EnableLanguagesPopup.display(toSuggest, trigger, projectName);
+    EnableLanguagesPopup.display(toSuggest);
   }
 
   @Override
