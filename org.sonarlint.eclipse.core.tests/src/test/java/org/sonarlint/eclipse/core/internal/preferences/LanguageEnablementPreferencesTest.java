@@ -143,8 +143,16 @@ public class LanguageEnablementPreferencesTest extends SonarTestCase {
   }
 
   @Test
-  public void checking_the_default_languages_clears_the_preference() {
+  public void checking_the_default_languages_after_a_customization_keeps_them_stored() {
     LanguageEnablementPreferences.saveSelection(Set.of(SonarLintLanguage.PYTHON));
+    LanguageEnablementPreferences.saveSelection(LanguageEnablementPreferences.defaultEnabledLanguages());
+
+    assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages())
+      .containsExactlyInAnyOrderElementsOf(LanguageEnablementPreferences.defaultEnabledLanguages());
+  }
+
+  @Test
+  public void saving_the_default_languages_without_a_customization_stores_nothing() {
     LanguageEnablementPreferences.saveSelection(LanguageEnablementPreferences.defaultEnabledLanguages());
 
     assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages()).isNull();

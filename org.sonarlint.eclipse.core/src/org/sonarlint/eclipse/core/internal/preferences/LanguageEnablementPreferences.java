@@ -39,7 +39,8 @@ import org.sonarsource.sonarlint.core.rpc.protocol.common.Language;
  * <p>
  * The preference is absent until the user changes it. Absence enables only the {@link #defaultEnabledLanguages() default
  * languages}, so the backend downloads just the analyzers this IDE needs out of the box. A selection equal to the default
- * is not stored, so it keeps following the default when JDT or CDT is installed or removed.
+ * is not stored while the user has never customized it, so it keeps following the default when JDT or CDT is installed or removed.
+ * Once the user has chosen a selection it stays stored, even when it later equals the default.
  * Connected-only languages are not stored. An empty value means the user turned every standalone language off.
  * Values are {@link SonarLintLanguage} enum names.
  * Dismissed enablement suggestions are stored the same way and are not asked again.
@@ -126,16 +127,16 @@ public final class LanguageEnablementPreferences {
   }
 
   /**
-   * Stores the standalone languages in {@code checked}. Connected-only languages are dropped. When the selection equals
-   * the default the preference is removed, so it keeps following the default.
+   * Stores the standalone languages in {@code checked}. Connected-only languages are dropped. Nothing is written when the
+   * selection equals the current one, so an absent preference stays absent and keeps following the default. Otherwise the list
+   * is stored, even when it equals the default, and never goes back to absent.
    */
   public static void saveSelection(Set<SonarLintLanguage> checked) {
     var standalone = SonarLintUtils.getStandaloneEnabledLanguages();
     var stored = EnumSet.noneOf(SonarLintLanguage.class);
     stored.addAll(checked);
     stored.retainAll(standalone);
-    if (stored.equals(defaultEnabledLanguages())) {
-      storeEnabled(null);
+    if (stored.equals(effectiveEnabledLanguages())) {
       return;
     }
     storeEnabled(stored);
@@ -185,11 +186,9 @@ public final class LanguageEnablementPreferences {
     return languages;
   }
 
-  private static void storeEnabled(@Nullable Set<SonarLintLanguage> languages) {
+  private static void storeEnabled(Set<SonarLintLanguage> languages) {
     var node = preferences();
-    if (languages == null) {
-      node.remove(PREF_ENABLED_LANGUAGES);
-    } else if (languages.isEmpty()) {
+    if (languages.isEmpty()) {
       node.put(PREF_ENABLED_LANGUAGES, "");
     } else {
       node.put(PREF_ENABLED_LANGUAGES, join(languages));
