@@ -189,7 +189,7 @@ public class LanguageEnablementPreferencesTest extends SonarTestCase {
   }
 
   @Test
-  public void enable_restores_the_default_when_the_selection_matches_it() {
+  public void enable_keeps_the_selection_stored_when_it_matches_the_default() {
     var rest = EnumSet.noneOf(SonarLintLanguage.class);
     rest.addAll(LanguageEnablementPreferences.defaultEnabledLanguages());
     rest.remove(SonarLintLanguage.SECRETS);
@@ -198,7 +198,8 @@ public class LanguageEnablementPreferencesTest extends SonarTestCase {
 
     LanguageEnablementPreferences.enable(Set.of(SonarLintLanguage.SECRETS));
 
-    assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages()).isNull();
+    assertThat(LanguageEnablementPreferences.getPersistedEnabledLanguages())
+      .containsExactlyInAnyOrderElementsOf(LanguageEnablementPreferences.defaultEnabledLanguages());
   }
 
   @Test

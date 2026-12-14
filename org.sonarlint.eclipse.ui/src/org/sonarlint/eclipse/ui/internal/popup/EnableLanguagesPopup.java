@@ -36,8 +36,8 @@ import org.sonarlint.eclipse.ui.internal.util.PopupUtils;
 
 /**
  * One notification listing languages the backend asked the user to enable.
- * Enable unions them into the global selection. Choosing Don't ask again, or closing this notification, remembers
- * the languages so they are not asked again.
+ * Enable unions them into the global selection. Enable and Don't ask again remember the languages so they are not
+ * asked again. Closing the notification, or Manage languages, is "not now" and remembers nothing.
  */
 public class EnableLanguagesPopup extends AbstractSonarLintPopup {
 
@@ -46,7 +46,6 @@ public class EnableLanguagesPopup extends AbstractSonarLintPopup {
   private static boolean popupOpen;
 
   private final List<SonarLintLanguage> queued;
-  private boolean accepted;
 
   private EnableLanguagesPopup(List<SonarLintLanguage> queued) {
     this.queued = List.copyOf(queued);
@@ -122,17 +121,19 @@ public class EnableLanguagesPopup extends AbstractSonarLintPopup {
     super.createContentArea(composite);
 
     addLink("Enable", e -> {
-      accepted = true;
       LanguageEnablementPreferences.enable(queued);
+      LanguageEnablementPreferences.dismiss(queued);
       SonarLintBackendService.get().applyEnabledLanguages();
       close();
     });
     addLink("Manage languages", e -> {
-      accepted = true;
       PreferencesUtil.createPreferenceDialogOn(getParentShell(), LanguagesPreferencePage.ID, null, null).open();
       close();
     });
-    addLink("Don't ask again", e -> close());
+    addLink("Don't ask again", e -> {
+      LanguageEnablementPreferences.dismiss(queued);
+      close();
+    });
 
     composite.getShell().addDisposeListener(e -> {
       PopupUtils.removeCurrentlyDisplayedPopup(getClass());
@@ -141,15 +142,6 @@ public class EnableLanguagesPopup extends AbstractSonarLintPopup {
       }
       showQueued();
     });
-  }
-
-  @Override
-  public boolean close() {
-    // The workbench disposes this shell when Eclipse exits without calling close(). Only a user choice reaches here.
-    if (!accepted) {
-      LanguageEnablementPreferences.dismiss(queued);
-    }
-    return super.close();
   }
 
   @Override
