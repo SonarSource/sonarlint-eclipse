@@ -68,7 +68,7 @@ public class AboutPropertyPage extends PropertyPage implements IWorkbenchPrefere
 
     var textContinuation = new Link(composite, SWT.NONE);
     textContinuation.setLayoutData(textGd);
-    textContinuation.setText("This data is aggregated and does not contain source code, IP addresses, or any personally identifying "
+    textContinuation.setText("This data does not contain source code, IP addresses, or any personally identifying "
       + "information. We utilize Sentry for crash tracking. Uncheck this box to opt-out of this collection.");
     
     var sampleDataGd = new GridData(SWT.BEGINNING, SWT.CENTER, false, false);
