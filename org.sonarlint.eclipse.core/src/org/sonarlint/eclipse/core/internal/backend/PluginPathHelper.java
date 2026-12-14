@@ -36,14 +36,13 @@ public class PluginPathHelper {
 
   public static List<Path> getEmbeddedPluginPaths() {
     var pluginEntriesEnum = SonarLintCorePlugin.getInstance().getBundle().findEntries("/plugins", "*.jar", false);
-    if (pluginEntriesEnum != null) {
-      return Collections.list(pluginEntriesEnum).stream()
-        .map(PluginPathHelper::toPath)
-        .filter(Objects::nonNull)
-        .collect(toList());
-    } else {
-      throw new IllegalStateException("Unable to find any embedded plugin");
+    if (pluginEntriesEnum == null) {
+      return List.of();
     }
+    return Collections.list(pluginEntriesEnum).stream()
+      .map(PluginPathHelper::toPath)
+      .filter(Objects::nonNull)
+      .collect(toList());
   }
 
   @Nullable
@@ -56,41 +55,6 @@ public class PluginPathHelper {
       SonarLintLogger.get().error("Unable to load plugin " + bundleEntry, e);
       return null;
     }
-  }
-
-  @Nullable
-  public static Path findEmbeddedSecretsPlugin() {
-    return findEmbeddedPlugin("sonar-text-plugin-*.jar", "Found Secrets detection plugin: ");
-  }
-
-  @Nullable
-  public static Path findEmbeddedJsPlugin() {
-    return findEmbeddedPlugin("sonar-javascript-plugin-*.jar", "Found JS/TS plugin: ");
-  }
-
-  @Nullable
-  public static Path findEmbeddedHtmlPlugin() {
-    return findEmbeddedPlugin("sonar-html-plugin-*.jar", "Found HTML plugin: ");
-  }
-
-  @Nullable
-  public static Path findEmbeddedXmlPlugin() {
-    return findEmbeddedPlugin("sonar-xml-plugin-*.jar", "Found XML plugin: ");
-  }
-
-  @Nullable
-  private static Path findEmbeddedPlugin(String pluginNamePattern, String logPrefix) {
-    var pluginEntriesEnum = SonarLintCorePlugin.getInstance().getBundle()
-      .findEntries("/plugins", pluginNamePattern, false);
-    if (pluginEntriesEnum == null) {
-      return null;
-    }
-    var pluginUrls = Collections.list(pluginEntriesEnum);
-    pluginUrls.forEach(pluginUrl -> SonarLintLogger.get().debug(logPrefix + pluginUrl));
-    if (pluginUrls.size() > 1) {
-      throw new IllegalStateException("Multiple plugins found");
-    }
-    return pluginUrls.size() == 1 ? toPath(pluginUrls.get(0)) : null;
   }
 
 }
