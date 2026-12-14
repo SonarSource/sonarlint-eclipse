@@ -97,6 +97,7 @@ import org.sonarsource.sonarlint.core.rpc.protocol.backend.newcode.GetNewCodeDef
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.GetPluginStatusesParams;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.GetPluginStatusesResponse;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.PluginStatusDto;
+import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.RetryDownloadParams;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.SetStandaloneEnabledLanguagesParams;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.rules.GetStandaloneRuleDescriptionParams;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.rules.GetStandaloneRuleDescriptionResponse;
@@ -461,6 +462,15 @@ public class SonarLintBackendService {
     return getBackend().getPluginService()
       .getPluginStatuses(new GetPluginStatusesParams(null))
       .thenApply(GetPluginStatusesResponse::getPluginStatuses);
+  }
+
+  /** Asks the backend to download again an analyzer whose standalone download failed. */
+  public void retryLanguageDownload(Language language) {
+    try {
+      getBackend().getPluginService().retryDownload(new RetryDownloadParams(null, language));
+    } catch (Exception e) {
+      SonarLintLogger.get().error("Unable to retry the analyzer download", e);
+    }
   }
 
   public SonarLintRpcServer getBackend() {

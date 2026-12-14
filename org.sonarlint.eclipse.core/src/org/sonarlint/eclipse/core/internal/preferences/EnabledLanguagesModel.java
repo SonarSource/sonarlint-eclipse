@@ -30,6 +30,7 @@ import java.util.function.Predicate;
 import org.eclipse.jdt.annotation.Nullable;
 import org.sonarlint.eclipse.core.internal.SonarLintCorePlugin;
 import org.sonarlint.eclipse.core.internal.utils.SonarLintUtils;
+import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.ArtifactSourceDto;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.PluginStateDto;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.PluginStatusDto;
 import org.sonarsource.sonarlint.core.rpc.protocol.common.Language;
@@ -47,6 +48,7 @@ public final class EnabledLanguagesModel {
   public static final String INSTALLING = "Installing...";
   public static final String WILL_ENABLE = "(will be enabled)";
   public static final String WILL_DISABLE = "(will be disabled)";
+  public static final String RETRY = "Retry";
 
   public enum Tone {
     ACTIVE,
@@ -81,10 +83,11 @@ public final class EnabledLanguagesModel {
     private final Tone tone;
     @Nullable
     private final Pending pending;
+    private final boolean retry;
 
     // Many parameters on purpose: a holder object would only make the row harder to read
     Row(Language language, String name, boolean checked, boolean editable, boolean connectedOnly, String statusLabel, Tone tone,
-      @Nullable Pending pending) {
+      @Nullable Pending pending, boolean retry) {
       this.language = language;
       this.name = name;
       this.checked = checked;
@@ -93,6 +96,7 @@ public final class EnabledLanguagesModel {
       this.statusLabel = statusLabel;
       this.tone = tone;
       this.pending = pending;
+      this.retry = retry;
     }
 
     public Language language() {
@@ -126,6 +130,10 @@ public final class EnabledLanguagesModel {
     @Nullable
     public Pending pending() {
       return pending;
+    }
+
+    public boolean retry() {
+      return retry;
     }
   }
 
@@ -240,7 +248,7 @@ public final class EnabledLanguagesModel {
     var displayed = displayedState(status);
     var editable = language != null && !connectedOnly && status.getState() != PluginStateDto.PREMIUM && status.getState() != PluginStateDto.UNSUPPORTED;
     return new Row(language, nameOf(status), isChecked(status), editable, connectedOnly, statusLabel(connectedOnly, displayed),
-      tone(connectedOnly, displayed), pending(status));
+      tone(connectedOnly, displayed), pending(status), retry(status, displayed));
   }
 
   private boolean isChecked(PluginStatusDto status) {
@@ -300,6 +308,11 @@ public final class EnabledLanguagesModel {
       return Tone.FOREGROUND;
     }
     return Tone.WARNING;
+  }
+
+  /** Only a checked language can be retried. {@link #isChecked} is false for connected-only languages. */
+  private boolean retry(PluginStatusDto status, PluginStateDto displayed) {
+    return displayed == PluginStateDto.FAILED && status.getSource() == ArtifactSourceDto.ON_DEMAND && isChecked(status);
   }
 
   private boolean isConnectedOnly(PluginStatusDto status) {
