@@ -24,7 +24,7 @@ jobs:
     runs-on: sonar-xs
     name: SLCORE Consistency
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
@@ -51,7 +51,7 @@ jobs:
     runs-on: sonar-m
     name: Build Project
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
@@ -92,7 +92,7 @@ jobs:
 
       - name: Upload site artifacts
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: site-zip
           path: org.sonarlint.eclipse.site/target/org.sonarlint.eclipse.site-*.zip
@@ -102,7 +102,7 @@ jobs:
     runs-on: sonar-m
     name: Validate
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
@@ -151,7 +151,7 @@ jobs:
 
       - name: Upload UT coverage
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ut-coverage
           path: |
@@ -159,21 +159,21 @@ jobs:
 
       - name: Upload Maven test logs
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: mvn-test-logs
           path: 'org.sonarlint.eclipse.core.tests/target/work/configuration/*.log,org.sonarlint.eclipse.core.tests/target/work/data/.metadata/.log'
 
       - name: Upload Xvfb logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: failure-xvfb-logs
           path: Xvfb.out
 
       - name: Upload JUnit XML logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: failure-xvfb-logs
           path: |
@@ -217,7 +217,7 @@ jobs:
       # fails with JAXP00010003 while the target platform is resolved, so the limits are lifted for this target.
       MAVEN_OPTS: -Xmx3072m -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
@@ -287,7 +287,7 @@ jobs:
         run: .github/scripts/setup-settings-xml.sh ${{ matrix.TARGET_PLATFORM }}
 
       - name: Download site artifact
-        uses: actions/download-artifact@v4.1.8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site-zip
           path: site-artifact
@@ -352,35 +352,35 @@ jobs:
 
       - name: Upload video
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: recording-${{ matrix.QA_CATEGORY }}
           path: ${{ github.workspace }}/recording_${{ matrix.QA_CATEGORY }}.mp4
 
       - name: Upload IT coverage
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: jacoco-it-${{ matrix.QA_CATEGORY }}-coverage
           path: ${{ github.workspace }}/it-coverage-${{ matrix.QA_CATEGORY }}.exec
 
       - name: Upload IT logs
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: mvn-it-logs-${{ matrix.QA_CATEGORY }}
           path: 'its/**/target/work/configuration/*.log,its/**/target/work/data/.metadata/.log'
 
       - name: Upload Xvfb logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: failure-xvfb-${{ matrix.QA_CATEGORY }}
           path: Xvfb.out
 
       - name: Upload JUnit XML logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: failure-junit-${{ matrix.QA_CATEGORY }}
           path: |
@@ -415,7 +415,7 @@ jobs:
       MAVEN_OPTS: -Xmx3072m -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
@@ -444,7 +444,7 @@ jobs:
         run: .github/scripts/setup-settings-xml.sh latest-java-25
 
       - name: Download site artifact
-        uses: actions/download-artifact@v4.1.8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site-zip
           path: site-artifact
@@ -507,35 +507,35 @@ jobs:
 
       - name: Upload video
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: recording-${{ matrix.SQC_REGION }}
           path: ${{ github.workspace }}/recording_${{ matrix.SQC_REGION }}.mp4
 
       - name: Upload IT coverage
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: jacoco-it-sc-${{ matrix.SQC_REGION }}-coverage
           path: ${{ github.workspace }}/it-coverage-sc-${{ matrix.SQC_REGION }}.exec
 
       - name: Upload IT logs
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: mvn-it-logs-sc-${{ matrix.SQC_REGION }}
           path: 'its/**/target/work/configuration/*.log,its/**/target/work/data/.metadata/.log'
 
       - name: Upload Xvfb logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: failure-xvfb-${{ matrix.SQC_REGION }}
           path: Xvfb.out
 
       - name: Upload JUnit XML logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: failure-junit-${{ matrix.SQC_REGION }}
           path: |
@@ -570,7 +570,7 @@ jobs:
       MAVEN_OPTS: -Xmx3072m ${{ matrix.TARGET_PLATFORM == 'latest-java-25' && '-Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0' || '' }}
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
@@ -599,7 +599,7 @@ jobs:
         run: .github/scripts/setup-settings-xml.sh ${{ matrix.TARGET_PLATFORM }}
 
       - name: Download site artifact
-        uses: actions/download-artifact@v4.1.8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site-zip
           path: site-artifact
@@ -657,35 +657,35 @@ jobs:
 
       - name: Upload video
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: recording-${{ matrix.TARGET_PLATFORM }}
           path: ${{ github.workspace }}/recording_${{ matrix.TARGET_PLATFORM }}.mp4
 
       - name: Upload IT coverage
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: jacoco-it-${{ matrix.TARGET_PLATFORM }}-coverage
           path: ${{ github.workspace }}/it-coverage-${{ matrix.TARGET_PLATFORM }}.exec
 
       - name: Upload IT logs
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: mvn-it-logs-${{ matrix.TARGET_PLATFORM }}
           path: 'its/**/target/work/configuration/*.log,its/**/target/work/data/.metadata/.log'
 
       - name: Upload Xvfb logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: failure-xvfb-${{ matrix.TARGET_PLATFORM }}
           path: Xvfb.out
 
       - name: Upload JUnit XML logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: failure-junit-${{ matrix.TARGET_PLATFORM }}
           path: |
@@ -720,7 +720,7 @@ jobs:
       MAVEN_OPTS: -Xmx3072m ${{ matrix.TARGET_PLATFORM == 'latest-java-25' && '-Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0' || '' }}
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
@@ -749,7 +749,7 @@ jobs:
         run: .github/scripts/setup-settings-xml.sh ${{ matrix.TARGET_PLATFORM }}
 
       - name: Download site artifact
-        uses: actions/download-artifact@v4.1.8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site-zip
           path: site-artifact
@@ -807,35 +807,35 @@ jobs:
 
       - name: Upload video
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: recording-cdt-${{ matrix.TARGET_PLATFORM }}
           path: ${{ github.workspace }}/recording_cdt_${{ matrix.TARGET_PLATFORM }}.mp4
 
       - name: Upload IT coverage
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: jacoco-it-cdt-${{ matrix.TARGET_PLATFORM }}-coverage
           path: ${{ github.workspace }}/it-coverage-cdt-${{ matrix.TARGET_PLATFORM }}.exec
 
       - name: Upload IT logs
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: mvn-it-logs-cdt-${{ matrix.TARGET_PLATFORM }}
           path: 'its/**/target/work/configuration/*.log,its/**/target/work/data/.metadata/.log'
 
       - name: Upload Xvfb logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: failure-xvfb-cdt-${{ matrix.TARGET_PLATFORM }}
           path: Xvfb.out
 
       - name: Upload JUnit XML logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: failure-junit-cdt-${{ matrix.TARGET_PLATFORM }}
           path: |
@@ -861,7 +861,7 @@ jobs:
       DEPLOY_PULL_REQUEST: false
       DISPLAY: :10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
@@ -891,14 +891,14 @@ jobs:
         run: .github/scripts/setup-settings-xml.sh
 
       - name: Download IT coverage artifacts
-        uses: actions/download-artifact@v4.1.8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: jacoco-it-*
           path: coverage-artifacts
           merge-multiple: true
 
       - name: Download UT coverage
-        uses: actions/download-artifact@v4.1.8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ut-coverage
           path: coverage-artifacts
@@ -980,7 +980,7 @@ jobs:
     name: Promote
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: SonarSource/ci-github-actions/promote@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
         with:
@@ -995,10 +995,10 @@ jobs:
     name: Publish Dogfood Site
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Download site artifact
-        uses: actions/download-artifact@v4.1.8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site-zip
           path: site-artifact
