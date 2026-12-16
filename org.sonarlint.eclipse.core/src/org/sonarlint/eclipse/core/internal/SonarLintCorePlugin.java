@@ -25,6 +25,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.util.tracker.ServiceTracker;
+import org.sonarlint.eclipse.core.internal.backend.HotspotsAvailability;
 import org.sonarlint.eclipse.core.internal.backend.SonarLintBackendService;
 import org.sonarlint.eclipse.core.internal.engine.connected.ConnectionManager;
 import org.sonarlint.eclipse.core.internal.event.AnalysisListenerManager;
@@ -54,6 +55,7 @@ public class SonarLintCorePlugin extends Plugin {
   private final ServiceTracker<IProxyService, IProxyService> proxyTracker;
 
   private final AnalysisListenerManager analysisListenerManager = new AnalysisListenerManager();
+  private final HotspotsAvailability hotspotsAvailability = new HotspotsAvailability();
   private ConnectionManager connectionsManager = null;
 
   public SonarLintCorePlugin() {
@@ -101,6 +103,10 @@ public class SonarLintCorePlugin extends Plugin {
 
   public static AnalysisListenerManager getAnalysisListenerManager() {
     return getInstance().analysisListenerManager;
+  }
+
+  public static HotspotsAvailability getHotspotsAvailability() {
+    return getInstance().hotspotsAvailability;
   }
 
   public static synchronized ConnectionManager getConnectionManager() {

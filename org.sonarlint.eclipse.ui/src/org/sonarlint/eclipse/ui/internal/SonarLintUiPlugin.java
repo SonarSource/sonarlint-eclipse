@@ -57,6 +57,7 @@ import org.sonarlint.eclipse.ui.internal.backend.SonarLintEclipseRpcClient;
 import org.sonarlint.eclipse.ui.internal.console.SonarLintConsole;
 import org.sonarlint.eclipse.ui.internal.extension.SonarLintUiExtensionTracker;
 import org.sonarlint.eclipse.ui.internal.flowlocations.SonarLintFlowLocationsService;
+import org.sonarlint.eclipse.ui.internal.hotspots.HotspotsViewAvailability;
 import org.sonarlint.eclipse.ui.internal.popup.GenericNotificationPopup;
 import org.sonarlint.eclipse.ui.internal.popup.InvalidJrePopup;
 import org.sonarlint.eclipse.ui.internal.popup.NewerVersionAvailablePopup;
@@ -86,6 +87,7 @@ public class SonarLintUiPlugin extends AbstractUIPlugin {
   private static final SonarLintNoAutomaticBuildWarningService SONARLINT_AUTOMATIC_BUILD_SERVICE = new SonarLintNoAutomaticBuildWarningService();
   private static final SonarLintRpcClientSupportService SONARLINT_RPC_CLIENT_SUPPORT_SERVICE = new SonarLintRpcClientSupportService();
   private static final ConfigScopeIdCacheCleaner CONFIG_SCOPE_ID_CACHE_CLEANER = new ConfigScopeIdCacheCleaner();
+  private static final HotspotsViewAvailability HOTSPOTS_VIEW_AVAILABILITY = new HotspotsViewAvailability();
 
   public SonarLintUiPlugin() {
     plugin = this;
@@ -181,6 +183,7 @@ public class SonarLintUiPlugin extends AbstractUIPlugin {
     notifListener = new PopupNotification();
     SonarLintNotifications.get().addNotificationListener(notifListener);
 
+    SonarLintCorePlugin.getHotspotsAvailability().addListener(HOTSPOTS_VIEW_AVAILABILITY);
     SonarLintBackendService.get().init(new SonarLintEclipseRpcClient());
 
     addPostBuildListener();
@@ -226,6 +229,7 @@ public class SonarLintUiPlugin extends AbstractUIPlugin {
     SonarLintCorePlugin.getAnalysisListenerManager().removeListener(SONARLINT_FLOW_LOCATION_SERVICE);
     SonarLintCorePlugin.getAnalysisListenerManager().removeListener(SONARLINT_AUTOMATIC_BUILD_SERVICE);
     SonarLintRpcClientSupportSynchronizer.removeListener(SONARLINT_RPC_CLIENT_SUPPORT_SERVICE);
+    SonarLintCorePlugin.getHotspotsAvailability().removeListener(HOTSPOTS_VIEW_AVAILABILITY);
     SonarLintLogger.get().removeLogListener(logListener);
     logListener.shutdown();
     SonarLintNotifications.get().removeNotificationListener(notifListener);

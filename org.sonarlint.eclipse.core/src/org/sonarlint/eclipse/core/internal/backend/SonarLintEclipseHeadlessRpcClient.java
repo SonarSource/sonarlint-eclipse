@@ -256,4 +256,10 @@ public abstract class SonarLintEclipseHeadlessRpcClient implements SonarLintRpcC
       .ifPresent(project -> AnalysisRequirementNotifications.notifyOnceForSkippedPlugins(language, reason, minVersion, currentVersion));
   }
 
+  @Override
+  public void didChangeHotspotsAvailability(String configurationScopeId, boolean available) {
+    SonarLintUtils.tryResolveProject(configurationScopeId)
+      .ifPresent(project -> SonarLintCorePlugin.getHotspotsAvailability().changeAvailability(configurationScopeId, available));
+  }
+
 }
