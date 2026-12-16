@@ -205,8 +205,50 @@ public class SonarLintGlobalConfigurationTest extends SonarTestCase {
   public void should_store_dismissed_hotspots_migration_messages_at_application_level() {
     SonarLintGlobalConfiguration.dismissHotspotsMigrationMessage("sonarlint.hotspots.migration.conn1.id");
 
-    assertThat(ConfigurationScope.INSTANCE.getNode(SonarLintCorePlugin.UI_PLUGIN_ID).get("dismissedHotspotsMigrationMessages", null))
-      .isEqualTo("sonarlint.hotspots.migration.conn1.id");
-    assertThat(InstanceScope.INSTANCE.getNode(SonarLintCorePlugin.UI_PLUGIN_ID).get("dismissedHotspotsMigrationMessages", null)).isNull();
+    assertThat(ConfigurationScope.INSTANCE.getNode(SonarLintCorePlugin.UI_PLUGIN_ID).get(SonarLintGlobalConfiguration.PREF_DISMISSED_HOTSPOTS_MIGRATION_MESSAGES, null))
+      .isEqualTo("[\"sonarlint.hotspots.migration.conn1.id\"]");
+    assertThat(InstanceScope.INSTANCE.getNode(SonarLintCorePlugin.UI_PLUGIN_ID).get(SonarLintGlobalConfiguration.PREF_DISMISSED_HOTSPOTS_MIGRATION_MESSAGES, null)).isNull();
+  }
+
+  @Test
+  public void should_remember_a_dismissed_hotspots_migration_message_for_a_connection_id_with_a_comma() {
+    var commaId = "sonarlint.hotspots.migration.Prod, EU.id";
+    var otherId = "sonarlint.hotspots.migration.other.id";
+
+    SonarLintGlobalConfiguration.dismissHotspotsMigrationMessage(commaId);
+    SonarLintGlobalConfiguration.dismissHotspotsMigrationMessage(commaId);
+
+    assertThat(SonarLintGlobalConfiguration.isHotspotsMigrationMessageDismissed(commaId)).isTrue();
+    assertThat(SonarLintGlobalConfiguration.isHotspotsMigrationMessageDismissed(otherId)).isFalse();
+  }
+
+  @Test
+  public void should_not_store_a_hotspots_migration_message_dismissed_twice_again() {
+    var id = "sonarlint.hotspots.migration.conn1.id";
+    SonarLintGlobalConfiguration.dismissHotspotsMigrationMessage(id);
+    SonarLintGlobalConfiguration.dismissHotspotsMigrationMessage(id);
+
+    assertThat(ConfigurationScope.INSTANCE.getNode(SonarLintCorePlugin.UI_PLUGIN_ID).get(SonarLintGlobalConfiguration.PREF_DISMISSED_HOTSPOTS_MIGRATION_MESSAGES, null))
+      .isEqualTo("[\"" + id + "\"]");
+  }
+
+  @Test
+  public void should_ignore_a_workspace_level_value_for_dismissed_hotspots_migration_messages() {
+    var id = "sonarlint.hotspots.migration.conn1.id";
+    InstanceScope.INSTANCE.getNode(SonarLintCorePlugin.UI_PLUGIN_ID).put(SonarLintGlobalConfiguration.PREF_DISMISSED_HOTSPOTS_MIGRATION_MESSAGES, "[\"" + id + "\"]");
+
+    assertThat(SonarLintGlobalConfiguration.isHotspotsMigrationMessageDismissed(id)).isFalse();
+  }
+
+  @Test
+  public void should_show_hotspots_migration_messages_again_when_the_stored_value_is_corrupt() {
+    var id = "sonarlint.hotspots.migration.conn1.id";
+    ConfigurationScope.INSTANCE.getNode(SonarLintCorePlugin.UI_PLUGIN_ID).put(SonarLintGlobalConfiguration.PREF_DISMISSED_HOTSPOTS_MIGRATION_MESSAGES, "not json [");
+
+    assertThat(SonarLintGlobalConfiguration.isHotspotsMigrationMessageDismissed(id)).isFalse();
+
+    SonarLintGlobalConfiguration.dismissHotspotsMigrationMessage(id);
+
+    assertThat(SonarLintGlobalConfiguration.isHotspotsMigrationMessageDismissed(id)).isTrue();
   }
 }

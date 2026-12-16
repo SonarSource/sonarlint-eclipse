@@ -313,16 +313,7 @@ public class SonarLintEclipseRpcClient extends SonarLintEclipseHeadlessRpcClient
   /** The configuration scope is ignored: Eclipse notifications are not tied to a project */
   @Override
   public void showHotspotsMigrationMessage(ShowHotspotsMigrationMessageParams params) {
-    if (SonarLintGlobalConfiguration.isHotspotsMigrationMessageDismissed(params.getDoNotShowAgainId())) {
-      return;
-    }
-
-    Display.getDefault().syncExec(() -> {
-      var popup = new HotspotsMigrationPopup(params.getDoNotShowAgainId(), params.getText(), params.getDocsUrl());
-      popup.setFadingEnabled(false);
-      popup.setDelayClose(0L);
-      popup.open();
-    });
+    HotspotsMigrationPopup.displayIfNotDismissed(params.getDoNotShowAgainId(), params.getText(), params.getDocsUrl());
   }
 
   /**
