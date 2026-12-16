@@ -90,6 +90,7 @@ public class SonarLintGlobalConfiguration {
   private static final String PREF_SECRETS_EVER_DETECTED = "secretsEverDetected";
   private static final String PREF_USER_SURVEY_LAST_LINK = "userSurveyLastLink"; //$NON-NLS-1$
   private static final String PREF_SOON_UNSUPPORTED_CONNECTIONS = "soonUnsupportedSonarQubeConnections"; //$NON-NLS-1$
+  private static final String PREF_DISMISSED_HOTSPOTS_MIGRATION_MESSAGES = "dismissedHotspotsMigrationMessages"; //$NON-NLS-1$
   private static final String PREF_NO_AUTOMATIC_BUILD_WARNING = "noAutomaticBuildWarning"; //$NON-NLS-1$
   private static final String PREF_NO_CONNECTION_SUGGESTIONS = "NoConnectionSuggestions"; //$NON-NLS-1$
   /** Console verbose output; stored in the UI plug-in ({@code org.sonarlint.eclipse.ui}). */
@@ -440,6 +441,33 @@ public class SonarLintGlobalConfiguration {
     currentConnections.add(connectionVersionCombination);
 
     setPreferenceString(getWorkspaceLevelPreferenceNode(), PREF_SOON_UNSUPPORTED_CONNECTIONS, String.join(",", currentConnections));
+  }
+
+  /** See {@link org.sonarlint.eclipse.ui.internal.popup.HotspotsMigrationPopup} for more information */
+  public static boolean isHotspotsMigrationMessageDismissed(String doNotShowAgainId) {
+    var currentPreference = getPreferenceString(PREF_DISMISSED_HOTSPOTS_MIGRATION_MESSAGES);
+    if (PREF_DEFAULT.equals(currentPreference)) {
+      return false;
+    }
+
+    return Set.of(currentPreference.split(",")).contains(doNotShowAgainId);
+  }
+
+  /**
+   *  Stored at the application level, so that the message is shown once per installation and not once per workspace.
+   *  See {@link org.sonarlint.eclipse.ui.internal.popup.HotspotsMigrationPopup} for more information.
+   */
+  public static void dismissHotspotsMigrationMessage(String doNotShowAgainId) {
+    var currentPreference = getPreferenceString(PREF_DISMISSED_HOTSPOTS_MIGRATION_MESSAGES);
+    if (PREF_DEFAULT.equals(currentPreference)) {
+      setPreferenceString(getApplicationLevelPreferenceNode(), PREF_DISMISSED_HOTSPOTS_MIGRATION_MESSAGES, doNotShowAgainId);
+      return;
+    }
+
+    var dismissedIds = new HashSet<>(Arrays.asList(currentPreference.split(",")));
+    dismissedIds.add(doNotShowAgainId);
+
+    setPreferenceString(getApplicationLevelPreferenceNode(), PREF_DISMISSED_HOTSPOTS_MIGRATION_MESSAGES, String.join(",", dismissedIds));
   }
 
   public static boolean ignoreMissingFeatureNotifications() {

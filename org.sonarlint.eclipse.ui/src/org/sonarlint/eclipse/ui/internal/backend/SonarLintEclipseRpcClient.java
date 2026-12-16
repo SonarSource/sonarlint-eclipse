@@ -61,6 +61,7 @@ import org.sonarlint.eclipse.ui.internal.job.OpenIssueInEclipseJob.OpenIssueCont
 import org.sonarlint.eclipse.ui.internal.popup.BindingSuggestionPopup;
 import org.sonarlint.eclipse.ui.internal.popup.DeveloperNotificationPopup;
 import org.sonarlint.eclipse.ui.internal.popup.EnableLanguagesPopup;
+import org.sonarlint.eclipse.ui.internal.popup.HotspotsMigrationPopup;
 import org.sonarlint.eclipse.ui.internal.popup.InvalidTokenPopup;
 import org.sonarlint.eclipse.ui.internal.popup.LanguageFromConnectedModePopup;
 import org.sonarlint.eclipse.ui.internal.popup.MessagePopup;
@@ -82,6 +83,7 @@ import org.sonarsource.sonarlint.core.rpc.protocol.client.connection.AssistCreat
 import org.sonarsource.sonarlint.core.rpc.protocol.client.connection.ConnectionSuggestionDto;
 import org.sonarsource.sonarlint.core.rpc.protocol.client.fix.FixSuggestionDto;
 import org.sonarsource.sonarlint.core.rpc.protocol.client.hotspot.HotspotDetailsDto;
+import org.sonarsource.sonarlint.core.rpc.protocol.client.hotspot.ShowHotspotsMigrationMessageParams;
 import org.sonarsource.sonarlint.core.rpc.protocol.client.issue.IssueDetailsDto;
 import org.sonarsource.sonarlint.core.rpc.protocol.backend.plugin.PluginStatusDto;
 import org.sonarsource.sonarlint.core.rpc.protocol.client.language.LanguageEnablementTrigger;
@@ -302,6 +304,21 @@ public class SonarLintEclipseRpcClient extends SonarLintEclipseHeadlessRpcClient
 
     Display.getDefault().syncExec(() -> {
       var popup = new SoonUnsupportedPopup(params.getDoNotShowAgainId(), params.getText());
+      popup.setFadingEnabled(false);
+      popup.setDelayClose(0L);
+      popup.open();
+    });
+  }
+
+  /** The configuration scope is ignored: Eclipse notifications are not tied to a project */
+  @Override
+  public void showHotspotsMigrationMessage(ShowHotspotsMigrationMessageParams params) {
+    if (SonarLintGlobalConfiguration.isHotspotsMigrationMessageDismissed(params.getDoNotShowAgainId())) {
+      return;
+    }
+
+    Display.getDefault().syncExec(() -> {
+      var popup = new HotspotsMigrationPopup(params.getDoNotShowAgainId(), params.getText(), params.getDocsUrl());
       popup.setFadingEnabled(false);
       popup.setDelayClose(0L);
       popup.open();

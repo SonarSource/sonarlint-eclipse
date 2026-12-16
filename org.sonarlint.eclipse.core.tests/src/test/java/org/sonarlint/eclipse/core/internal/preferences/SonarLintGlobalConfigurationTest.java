@@ -179,4 +179,34 @@ public class SonarLintGlobalConfigurationTest extends SonarTestCase {
     assertThat(appNode.get(SonarLintGlobalConfiguration.PREF_JRE_PATH, null)).isEqualTo("/app/jre");
     assertThat(appNode.get(OLD_JRE_KEY, null)).isNull();
   }
+
+  @Test
+  public void hotspots_migration_message_is_not_dismissed_by_default() {
+    assertThat(SonarLintGlobalConfiguration.isHotspotsMigrationMessageDismissed("sonarlint.hotspots.migration.conn1.id")).isFalse();
+  }
+
+  @Test
+  public void should_remember_dismissed_hotspots_migration_messages_per_id() {
+    var firstId = "sonarlint.hotspots.migration.conn1.id";
+    var secondId = "sonarlint.hotspots.migration.conn2.id";
+
+    SonarLintGlobalConfiguration.dismissHotspotsMigrationMessage(firstId);
+
+    assertThat(SonarLintGlobalConfiguration.isHotspotsMigrationMessageDismissed(firstId)).isTrue();
+    assertThat(SonarLintGlobalConfiguration.isHotspotsMigrationMessageDismissed(secondId)).isFalse();
+
+    SonarLintGlobalConfiguration.dismissHotspotsMigrationMessage(secondId);
+
+    assertThat(SonarLintGlobalConfiguration.isHotspotsMigrationMessageDismissed(firstId)).isTrue();
+    assertThat(SonarLintGlobalConfiguration.isHotspotsMigrationMessageDismissed(secondId)).isTrue();
+  }
+
+  @Test
+  public void should_store_dismissed_hotspots_migration_messages_at_application_level() {
+    SonarLintGlobalConfiguration.dismissHotspotsMigrationMessage("sonarlint.hotspots.migration.conn1.id");
+
+    assertThat(ConfigurationScope.INSTANCE.getNode(SonarLintCorePlugin.UI_PLUGIN_ID).get("dismissedHotspotsMigrationMessages", null))
+      .isEqualTo("sonarlint.hotspots.migration.conn1.id");
+    assertThat(InstanceScope.INSTANCE.getNode(SonarLintCorePlugin.UI_PLUGIN_ID).get("dismissedHotspotsMigrationMessages", null)).isNull();
+  }
 }
