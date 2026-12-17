@@ -23,57 +23,148 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.Test;
 
+import static java.util.Collections.emptyList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class HotspotsAvailabilityTest {
 
   private final HotspotsAvailability availability = new HotspotsAvailability();
-  private final List<String> changes = new ArrayList<>();
-  private final HotspotsAvailability.Listener listener = (configScopeId, available) -> changes.add(configScopeId + "=" + available);
+  private final List<Boolean> changes = new ArrayList<>();
+  private final HotspotsAvailability.Listener listener = changes::add;
 
   @Test
-  public void a_scope_not_told_about_is_available() {
-    assertThat(availability.isAvailable("scope")).isTrue();
+  public void the_workspace_is_available_until_its_projects_are_known() {
+    assertThat(availability.isAvailable()).isTrue();
   }
 
   @Test
-  public void a_scope_told_unavailable_is_unavailable_and_the_others_stay_available() {
-    availability.changeAvailability("unbound", false);
-
-    assertThat(availability.isAvailable("unbound")).isFalse();
-    assertThat(availability.isAvailable("other")).isTrue();
-  }
-
-  @Test
-  public void a_scope_told_available_again_is_available() {
-    availability.changeAvailability("scope", false);
-    availability.changeAvailability("scope", true);
-
-    assertThat(availability.isAvailable("scope")).isTrue();
-  }
-
-  @Test
-  public void listeners_are_told_about_each_flip_only() {
+  public void no_open_project_at_startup_is_unavailable_and_listeners_are_told() {
     availability.addListener(listener);
 
-    availability.changeAvailability("scope", true);
-    availability.changeAvailability("scope", false);
-    availability.changeAvailability("scope", false);
-    availability.changeAvailability("other", false);
-    availability.changeAvailability("scope", true);
-    availability.changeAvailability("scope", true);
+    availability.initializeScopes(emptyList());
 
-    assertThat(changes).containsExactly("scope=false", "other=false", "scope=true");
+    assertThat(availability.isAvailable()).isFalse();
+    assertThat(changes).containsExactly(false);
+  }
+
+  @Test
+  public void it_stays_available_while_one_open_project_is_available() {
+    availability.initializeScopes(List.of("a", "b"));
+    availability.addListener(listener);
+
+    availability.changeAvailability("a", false);
+    assertThat(availability.isAvailable()).isTrue();
+    availability.changeAvailability("b", false);
+
+    assertThat(availability.isAvailable()).isFalse();
+    assertThat(changes).containsExactly(false);
+  }
+
+  @Test
+  public void an_available_project_makes_the_workspace_available_again() {
+    availability.initializeScopes(List.of("a"));
+    availability.changeAvailability("a", false);
+    availability.addListener(listener);
+
+    availability.changeAvailability("a", true);
+
+    assertThat(availability.isAvailable()).isTrue();
+    assertThat(changes).containsExactly(true);
+  }
+
+  @Test
+  public void removing_the_last_available_project_is_unavailable() {
+    availability.initializeScopes(List.of("a", "b"));
+    availability.changeAvailability("b", false);
+    availability.addListener(listener);
+
+    availability.scopeRemoved("a");
+
+    assertThat(availability.isAvailable()).isFalse();
+    assertThat(changes).containsExactly(false);
+  }
+
+  @Test
+  public void removing_the_last_project_is_unavailable() {
+    availability.initializeScopes(List.of("a"));
+    availability.addListener(listener);
+
+    availability.scopeRemoved("a");
+
+    assertThat(availability.isAvailable()).isFalse();
+    assertThat(changes).containsExactly(false);
+  }
+
+  @Test
+  public void a_late_notification_for_a_removed_project_is_ignored() {
+    availability.initializeScopes(List.of("a", "b"));
+    availability.changeAvailability("b", false);
+    availability.scopeRemoved("a");
+    availability.addListener(listener);
+
+    availability.changeAvailability("a", true);
+
+    assertThat(availability.isAvailable()).isFalse();
+    assertThat(changes).isEmpty();
+  }
+
+  @Test
+  public void a_reopened_project_is_available_again_whatever_it_was_told_before() {
+    availability.initializeScopes(List.of("a"));
+    availability.changeAvailability("a", false);
+    availability.scopeRemoved("a");
+    availability.addListener(listener);
+
+    availability.scopesAdded(List.of("a"));
+
+    assertThat(availability.isAvailable()).isTrue();
+    assertThat(changes).containsExactly(true);
+  }
+
+  @Test
+  public void an_opened_project_is_available_until_told_otherwise() {
+    availability.initializeScopes(List.of("a"));
+    availability.changeAvailability("a", false);
+    availability.addListener(listener);
+
+    availability.scopesAdded(List.of("b"));
+
+    assertThat(availability.isAvailable()).isTrue();
+    assertThat(changes).containsExactly(true);
+  }
+
+  @Test
+  public void listeners_are_told_about_flips_only() {
+    availability.initializeScopes(List.of("a"));
+    availability.addListener(listener);
+
+    availability.changeAvailability("a", true);
+    availability.changeAvailability("a", false);
+    availability.changeAvailability("a", false);
+    availability.scopeRemoved("a");
+
+    assertThat(changes).containsExactly(false);
   }
 
   @Test
   public void a_removed_listener_is_not_told() {
+    availability.initializeScopes(List.of("a"));
     availability.addListener(listener);
     availability.removeListener(listener);
 
-    availability.changeAvailability("scope", false);
+    availability.changeAvailability("a", false);
 
     assertThat(changes).isEmpty();
-    assertThat(availability.isAvailable("scope")).isFalse();
+  }
+
+  @Test
+  public void reset_is_available_again_without_telling_listeners() {
+    availability.initializeScopes(emptyList());
+    availability.addListener(listener);
+
+    availability.reset();
+
+    assertThat(availability.isAvailable()).isTrue();
+    assertThat(changes).isEmpty();
   }
 }

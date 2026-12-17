@@ -19,36 +19,55 @@
  */
 package org.sonarlint.eclipse.core.internal.backend;
 
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Whether Security Hotspots are possible, per configuration scope, as told by the backend. A scope it did not tell
- * about yet counts as available.
+ * Whether Security Hotspots are possible in the workspace: they are as long as one open project can have them, as told by
+ * the backend. An open project it did not tell about yet counts as available, and so does the workspace until its projects
+ * are known.
  */
 public class HotspotsAvailability {
 
   public interface Listener {
-    void onHotspotsAvailabilityChanged(String configScopeId, boolean available);
+    void onHotspotsAvailabilityChanged(boolean available);
   }
 
-  private final Set<String> unavailableConfigScopeIds = ConcurrentHashMap.newKeySet();
+  private final Map<String, Boolean> availabilityByOpenScopeId = new HashMap<>();
   private final CopyOnWriteArrayList<Listener> listeners = new CopyOnWriteArrayList<>();
+  private boolean available = true;
 
-  public boolean isAvailable(String configScopeId) {
-    return !unavailableConfigScopeIds.contains(configScopeId);
+  public synchronized boolean isAvailable() {
+    return available;
   }
 
-  public void changeAvailability(String configScopeId, boolean available) {
-    var changed = available
-      ? unavailableConfigScopeIds.remove(configScopeId)
-      : unavailableConfigScopeIds.add(configScopeId);
-    if (changed) {
-      for (var listener : listeners) {
-        listener.onHotspotsAvailabilityChanged(configScopeId, available);
-      }
-    }
+  /** The open projects at startup. */
+  public void initializeScopes(Collection<String> openScopeIds) {
+    update(() -> {
+      availabilityByOpenScopeId.clear();
+      openScopeIds.forEach(id -> availabilityByOpenScopeId.put(id, Boolean.TRUE));
+    });
+  }
+
+  public void scopesAdded(Collection<String> openedScopeIds) {
+    update(() -> openedScopeIds.forEach(id -> availabilityByOpenScopeId.put(id, Boolean.TRUE)));
+  }
+
+  public void scopeRemoved(String scopeId) {
+    update(() -> availabilityByOpenScopeId.remove(scopeId));
+  }
+
+  /** Ignored for a scope that is not open, so that a late notification cannot bring a closed project back. */
+  public void changeAvailability(String scopeId, boolean scopeAvailable) {
+    update(() -> availabilityByOpenScopeId.computeIfPresent(scopeId, (id, previous) -> scopeAvailable));
+  }
+
+  /** Back to the state before the backend started, without telling the listeners. */
+  public synchronized void reset() {
+    availabilityByOpenScopeId.clear();
+    available = true;
   }
 
   public void addListener(Listener listener) {
@@ -57,5 +76,22 @@ public class HotspotsAvailability {
 
   public void removeListener(Listener listener) {
     listeners.remove(listener);
+  }
+
+  private void update(Runnable change) {
+    Boolean newValue = null;
+    synchronized (this) {
+      change.run();
+      var current = availabilityByOpenScopeId.containsValue(Boolean.TRUE);
+      if (current != available) {
+        available = current;
+        newValue = current;
+      }
+    }
+    if (newValue != null) {
+      for (var listener : listeners) {
+        listener.onHotspotsAvailabilityChanged(newValue);
+      }
+    }
   }
 }

@@ -60,6 +60,7 @@ public class ConfigScopeSynchronizer implements IResourceChangeListener {
       var addedScopes = projectsToAdd.stream()
         .map(ConfigScopeSynchronizer::toConfigScopeDto)
         .collect(toList());
+      SonarLintCorePlugin.getHotspotsAvailability().scopesAdded(addedScopes.stream().map(ConfigurationScopeDto::getId).collect(toList()));
       backend.getConfigurationService().didAddConfigurationScopes(new DidAddConfigurationScopesParams(addedScopes));
       projectsToAdd.forEach(p -> SonarLintProjectConfigurationManager.registerPreferenceChangeListenerForBindingProperties(p, this::projectPreferencesChanged));
     } else if (event.getType() == IResourceChangeEvent.PRE_CLOSE) {
@@ -69,6 +70,7 @@ public class ConfigScopeSynchronizer implements IResourceChangeListener {
       if (project != null) {
         SonarLintLogger.get().debug("Project about to be closed: " + project.getName());
         SonarLintProjectConfigurationManager.removePreferenceChangeListenerForBindingProperties(project);
+        SonarLintCorePlugin.getHotspotsAvailability().scopeRemoved(getConfigScopeId(project));
         backend.getConfigurationService()
           .didRemoveConfigurationScope(new DidRemoveConfigurationScopeParams(getConfigScopeId(project)));
       }
@@ -79,6 +81,7 @@ public class ConfigScopeSynchronizer implements IResourceChangeListener {
       if (project != null) {
         SonarLintLogger.get().debug("Project about to be deleted: " + project.getName());
         SonarLintProjectConfigurationManager.removePreferenceChangeListenerForBindingProperties(project);
+        SonarLintCorePlugin.getHotspotsAvailability().scopeRemoved(getConfigScopeId(project));
         backend.getConfigurationService()
           .didRemoveConfigurationScope(new DidRemoveConfigurationScopeParams(getConfigScopeId(project)));
       }
@@ -105,6 +108,7 @@ public class ConfigScopeSynchronizer implements IResourceChangeListener {
       .filter(ISonarLintProject::isOpen)
       .map(ConfigScopeSynchronizer::toConfigScopeDto)
       .collect(toList());
+    SonarLintCorePlugin.getHotspotsAvailability().initializeScopes(initialConfigScopes.stream().map(ConfigurationScopeDto::getId).collect(toList()));
     backend.getConfigurationService().didAddConfigurationScopes(new DidAddConfigurationScopesParams(initialConfigScopes));
     allProjects.forEach(p -> {
       SonarLintProjectConfigurationManager.registerPreferenceChangeListenerForBindingProperties(p, this::projectPreferencesChanged);

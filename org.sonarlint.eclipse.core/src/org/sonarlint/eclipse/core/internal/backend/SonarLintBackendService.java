@@ -525,6 +525,7 @@ public class SonarLintBackendService {
       SonarLintCorePlugin.getConnectionManager().removeConnectionManagerListener(connectionSynchronizer);
       connectionSynchronizer = null;
     }
+    SonarLintCorePlugin.getHotspotsAvailability().reset();
     if (backend != null) {
       try {
         backend.shutdown().get(10, TimeUnit.SECONDS);

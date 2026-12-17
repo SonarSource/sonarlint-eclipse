@@ -37,11 +37,11 @@ import org.eclipse.ui.console.ConsolePlugin;
 import org.eclipse.ui.console.IConsoleConstants;
 import org.eclipse.ui.menus.WorkbenchWindowControlContribution;
 import org.sonarlint.eclipse.core.SonarLintLogger;
+import org.sonarlint.eclipse.core.internal.SonarLintCorePlugin;
 import org.sonarlint.eclipse.ui.internal.SonarLintImages;
 import org.sonarlint.eclipse.ui.internal.SonarLintUiPlugin;
 import org.sonarlint.eclipse.ui.internal.binding.BindingsView;
 import org.sonarlint.eclipse.ui.internal.hotspots.HotspotsView;
-import org.sonarlint.eclipse.ui.internal.hotspots.HotspotsViewAvailability;
 import org.sonarlint.eclipse.ui.internal.preferences.SonarLintPreferencePage;
 import org.sonarlint.eclipse.ui.internal.properties.ReleaseNotesPage;
 import org.sonarlint.eclipse.ui.internal.util.PlatformUtils;
@@ -116,7 +116,7 @@ public class StatusWidget extends WorkbenchWindowControlContribution {
     showViewSubMenu.add(new ShowViewAction("Report", SonarLintReportView.ID, SonarLintImages.VIEW_REPORT, "Display issues found by manually triggered analyses"));
     showViewSubMenu.add(new ShowViewAction("Rule Description", RuleDescriptionWebView.ID, SonarLintImages.VIEW_RULE, "Display rule description for the selected issue"));
     showViewSubMenu.add(new ShowViewAction("Bindings", BindingsView.ID, SonarLintImages.VIEW_BINDINGS, "Allow to configure connections and bindings for SonarQube Connected Mode"));
-    if (HotspotsViewAvailability.isAvailable()) {
+    if (SonarLintCorePlugin.getHotspotsAvailability().isAvailable()) {
       showViewSubMenu.add(new ShowViewAction("Security Hotspots", HotspotsView.ID, SonarLintImages.VIEW_HOTSPOTS, "Show security hotspots opened from SonarQube Server"));
     }
     showViewSubMenu.add(new ShowViewAction("Issue locations", IssueLocationsView.ID, SonarLintImages.VIEW_LOCATIONS, "Show secondary locations or flows for the selected issue"));

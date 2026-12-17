@@ -258,8 +258,7 @@ public abstract class SonarLintEclipseHeadlessRpcClient implements SonarLintRpcC
 
   @Override
   public void didChangeHotspotsAvailability(String configurationScopeId, boolean available) {
-    SonarLintUtils.tryResolveProject(configurationScopeId)
-      .ifPresent(project -> SonarLintCorePlugin.getHotspotsAvailability().changeAvailability(configurationScopeId, available));
+    SonarLintCorePlugin.getHotspotsAvailability().changeAvailability(configurationScopeId, available);
   }
 
 }
