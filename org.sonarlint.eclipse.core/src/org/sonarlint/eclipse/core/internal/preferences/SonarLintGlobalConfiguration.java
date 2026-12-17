@@ -39,6 +39,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -90,6 +91,7 @@ public class SonarLintGlobalConfiguration {
   private static final String PREF_SECRETS_EVER_DETECTED = "secretsEverDetected";
   private static final String PREF_USER_SURVEY_LAST_LINK = "userSurveyLastLink"; //$NON-NLS-1$
   private static final String PREF_SOON_UNSUPPORTED_CONNECTIONS = "soonUnsupportedSonarQubeConnections"; //$NON-NLS-1$
+  static final String PREF_DISMISSED_HOTSPOTS_MIGRATION_MESSAGES = "dismissedHotspotsMigrationMessages"; //$NON-NLS-1$
   private static final String PREF_NO_AUTOMATIC_BUILD_WARNING = "noAutomaticBuildWarning"; //$NON-NLS-1$
   private static final String PREF_NO_CONNECTION_SUGGESTIONS = "NoConnectionSuggestions"; //$NON-NLS-1$
   /** Console verbose output; stored in the UI plug-in ({@code org.sonarlint.eclipse.ui}). */
@@ -440,6 +442,36 @@ public class SonarLintGlobalConfiguration {
     currentConnections.add(connectionVersionCombination);
 
     setPreferenceString(getWorkspaceLevelPreferenceNode(), PREF_SOON_UNSUPPORTED_CONNECTIONS, String.join(",", currentConnections));
+  }
+
+  public static boolean isHotspotsMigrationMessageDismissed(String doNotShowAgainId) {
+    return readDismissedHotspotsMigrationMessages().contains(doNotShowAgainId);
+  }
+
+  /** Stored at the application level, so that the message is shown once per installation and not once per workspace. */
+  public static void dismissHotspotsMigrationMessage(String doNotShowAgainId) {
+    var dismissedIds = readDismissedHotspotsMigrationMessages();
+    if (dismissedIds.add(doNotShowAgainId)) {
+      setPreferenceString(getApplicationLevelPreferenceNode(), PREF_DISMISSED_HOTSPOTS_MIGRATION_MESSAGES, new Gson().toJson(dismissedIds));
+    }
+  }
+
+  /** The IDs are stored as a JSON array, as they are built from connection IDs that can contain any character, such as a comma. */
+  private static Set<String> readDismissedHotspotsMigrationMessages() {
+    var json = getApplicationLevelPreferenceNode().get(PREF_DISMISSED_HOTSPOTS_MIGRATION_MESSAGES, null);
+    var dismissedIds = new TreeSet<String>();
+    if (json == null) {
+      return dismissedIds;
+    }
+    try {
+      var ids = new Gson().fromJson(json, String[].class);
+      if (ids != null) {
+        Arrays.stream(ids).filter(Objects::nonNull).forEach(dismissedIds::add);
+      }
+    } catch (JsonParseException e) {
+      SonarLintLogger.get().error("Unable to read the dismissed hotspots migration messages, showing them again", e);
+    }
+    return dismissedIds;
   }
 
   public static boolean ignoreMissingFeatureNotifications() {
