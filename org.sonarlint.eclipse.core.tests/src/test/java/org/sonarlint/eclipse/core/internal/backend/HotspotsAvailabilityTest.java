@@ -122,6 +122,18 @@ public class HotspotsAvailabilityTest {
   }
 
   @Test
+  public void initializing_keeps_a_project_opened_in_the_meantime() {
+    availability.scopesAdded(List.of("b"));
+    availability.addListener(listener);
+
+    availability.initializeScopes(emptyList());
+    availability.scopeRemoved("a");
+
+    assertThat(availability.isAvailable()).isTrue();
+    assertThat(changes).isEmpty();
+  }
+
+  @Test
   public void an_opened_project_is_available_until_told_otherwise() {
     availability.initializeScopes(List.of("a"));
     availability.changeAvailability("a", false);

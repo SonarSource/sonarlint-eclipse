@@ -43,12 +43,9 @@ public class HotspotsAvailability {
     return available;
   }
 
-  /** The open projects at startup. */
+  /** The open projects at startup, kept next to a project opened in the meantime. */
   public void initializeScopes(Collection<String> openScopeIds) {
-    update(() -> {
-      availabilityByOpenScopeId.clear();
-      openScopeIds.forEach(id -> availabilityByOpenScopeId.put(id, Boolean.TRUE));
-    });
+    update(() -> openScopeIds.forEach(id -> availabilityByOpenScopeId.putIfAbsent(id, Boolean.TRUE)));
   }
 
   public void scopesAdded(Collection<String> openedScopeIds) {
