@@ -305,7 +305,9 @@ public class SonarLintBackendService {
                 BackendCapability.SERVER_SENT_EVENTS,
                 BackendCapability.DATAFLOW_BUG_DETECTION,
                 BackendCapability.FULL_SYNCHRONIZATION,
-                BackendCapability.ISSUE_STREAMING);
+                BackendCapability.ISSUE_STREAMING,
+                // deprecated, but without it the backend tells that hotspots are never available
+                BackendCapability.SECURITY_HOTSPOTS);
 
         if (telemetryEnabled) {
           backendCapabilities.add(BackendCapability.TELEMETRY);
@@ -523,6 +525,7 @@ public class SonarLintBackendService {
       SonarLintCorePlugin.getConnectionManager().removeConnectionManagerListener(connectionSynchronizer);
       connectionSynchronizer = null;
     }
+    SonarLintCorePlugin.getHotspotsAvailability().reset();
     if (backend != null) {
       try {
         backend.shutdown().get(10, TimeUnit.SECONDS);

@@ -54,6 +54,7 @@ import org.eclipse.ui.part.PageBook;
 import org.eclipse.ui.part.ViewPart;
 import org.sonarlint.eclipse.core.SonarLintLogger;
 import org.sonarlint.eclipse.core.documentation.SonarLintDocumentation;
+import org.sonarlint.eclipse.core.internal.SonarLintCorePlugin;
 import org.sonarlint.eclipse.ui.internal.SonarLintImages;
 import org.sonarlint.eclipse.ui.internal.SonarLintUiPlugin;
 import org.sonarlint.eclipse.ui.internal.rule.RuleDescriptionPanel;
@@ -399,6 +400,31 @@ public class HotspotsView extends ViewPart {
       new RuleMonolithicDescriptionDto(rule.getFixRecommendations()));
 
     updateScrollCompositeMinSize();
+  }
+
+  /** Safe to call from any thread, also while the workbench is starting or closing. */
+  public static void closeWhenUnavailable() {
+    if (!PlatformUI.isWorkbenchRunning()) {
+      return;
+    }
+    var workbench = PlatformUI.getWorkbench();
+    var display = workbench.getDisplay();
+    if (display.isDisposed()) {
+      return;
+    }
+    display.asyncExec(() -> {
+      if (workbench.isClosing() || SonarLintCorePlugin.getHotspotsAvailability().isAvailable()) {
+        return;
+      }
+      for (var window : workbench.getWorkbenchWindows()) {
+        for (var page : window.getPages()) {
+          var viewReference = page.findViewReference(ID);
+          if (viewReference != null) {
+            page.hideView(viewReference);
+          }
+        }
+      }
+    });
   }
 
   public void openHotspot(HotspotDetailsDto hotspot, @Nullable IMarker marker) {

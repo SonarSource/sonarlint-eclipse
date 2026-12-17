@@ -44,6 +44,7 @@ import org.sonarlint.eclipse.core.documentation.SonarLintDocumentation;
 import org.sonarlint.eclipse.core.internal.LogListener;
 import org.sonarlint.eclipse.core.internal.NotificationListener;
 import org.sonarlint.eclipse.core.internal.SonarLintCorePlugin;
+import org.sonarlint.eclipse.core.internal.backend.HotspotsAvailability;
 import org.sonarlint.eclipse.core.internal.backend.SonarLintBackendService;
 import org.sonarlint.eclipse.core.internal.backend.SonarLintRpcClientSupportSynchronizer;
 import org.sonarlint.eclipse.core.internal.http.EclipseUpdateSite;
@@ -57,6 +58,7 @@ import org.sonarlint.eclipse.ui.internal.backend.SonarLintEclipseRpcClient;
 import org.sonarlint.eclipse.ui.internal.console.SonarLintConsole;
 import org.sonarlint.eclipse.ui.internal.extension.SonarLintUiExtensionTracker;
 import org.sonarlint.eclipse.ui.internal.flowlocations.SonarLintFlowLocationsService;
+import org.sonarlint.eclipse.ui.internal.hotspots.HotspotsView;
 import org.sonarlint.eclipse.ui.internal.popup.GenericNotificationPopup;
 import org.sonarlint.eclipse.ui.internal.popup.InvalidJrePopup;
 import org.sonarlint.eclipse.ui.internal.popup.NewerVersionAvailablePopup;
@@ -86,6 +88,11 @@ public class SonarLintUiPlugin extends AbstractUIPlugin {
   private static final SonarLintNoAutomaticBuildWarningService SONARLINT_AUTOMATIC_BUILD_SERVICE = new SonarLintNoAutomaticBuildWarningService();
   private static final SonarLintRpcClientSupportService SONARLINT_RPC_CLIENT_SUPPORT_SERVICE = new SonarLintRpcClientSupportService();
   private static final ConfigScopeIdCacheCleaner CONFIG_SCOPE_ID_CACHE_CLEANER = new ConfigScopeIdCacheCleaner();
+  private static final HotspotsAvailability.Listener HOTSPOTS_VIEW_CLOSER = available -> {
+    if (!available) {
+      HotspotsView.closeWhenUnavailable();
+    }
+  };
 
   public SonarLintUiPlugin() {
     plugin = this;
@@ -181,6 +188,7 @@ public class SonarLintUiPlugin extends AbstractUIPlugin {
     notifListener = new PopupNotification();
     SonarLintNotifications.get().addNotificationListener(notifListener);
 
+    SonarLintCorePlugin.getHotspotsAvailability().addListener(HOTSPOTS_VIEW_CLOSER);
     SonarLintBackendService.get().init(new SonarLintEclipseRpcClient());
 
     addPostBuildListener();
@@ -226,6 +234,7 @@ public class SonarLintUiPlugin extends AbstractUIPlugin {
     SonarLintCorePlugin.getAnalysisListenerManager().removeListener(SONARLINT_FLOW_LOCATION_SERVICE);
     SonarLintCorePlugin.getAnalysisListenerManager().removeListener(SONARLINT_AUTOMATIC_BUILD_SERVICE);
     SonarLintRpcClientSupportSynchronizer.removeListener(SONARLINT_RPC_CLIENT_SUPPORT_SERVICE);
+    SonarLintCorePlugin.getHotspotsAvailability().removeListener(HOTSPOTS_VIEW_CLOSER);
     SonarLintLogger.get().removeLogListener(logListener);
     logListener.shutdown();
     SonarLintNotifications.get().removeNotificationListener(notifListener);
