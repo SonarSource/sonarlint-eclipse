@@ -127,10 +127,59 @@ public class HotspotsAvailabilityTest {
     availability.addListener(listener);
 
     availability.initializeScopes(emptyList());
-    availability.scopeRemoved("a");
 
     assertThat(availability.isAvailable()).isTrue();
     assertThat(changes).isEmpty();
+  }
+
+  @Test
+  public void nothing_changes_before_the_startup_scopes_are_initialized() {
+    availability.addListener(listener);
+
+    availability.scopesAdded(emptyList());
+    availability.scopeRemoved("x");
+    availability.changeAvailability("x", false);
+
+    assertThat(availability.isAvailable()).isTrue();
+    assertThat(changes).isEmpty();
+  }
+
+  @Test
+  public void nothing_changes_after_a_reset_until_the_startup_scopes_are_initialized_again() {
+    availability.initializeScopes(List.of("a"));
+    availability.reset();
+    availability.addListener(listener);
+
+    availability.changeAvailability("a", false);
+    availability.scopeRemoved("a");
+    availability.scopesAdded(emptyList());
+
+    assertThat(availability.isAvailable()).isTrue();
+    assertThat(changes).isEmpty();
+  }
+
+  @Test
+  public void a_project_told_unavailable_stays_so_when_it_is_reported_opened_again() {
+    availability.initializeScopes(List.of("a"));
+    availability.changeAvailability("a", false);
+    availability.addListener(listener);
+
+    availability.scopesAdded(List.of("a"));
+
+    assertThat(availability.isAvailable()).isFalse();
+    assertThat(changes).isEmpty();
+  }
+
+  @Test
+  public void initializing_keeps_what_a_project_opened_in_the_meantime_was_told() {
+    availability.scopesAdded(List.of("b"));
+    availability.changeAvailability("b", false);
+    availability.addListener(listener);
+
+    availability.initializeScopes(List.of("b"));
+
+    assertThat(availability.isAvailable()).isFalse();
+    assertThat(changes).containsExactly(false);
   }
 
   @Test

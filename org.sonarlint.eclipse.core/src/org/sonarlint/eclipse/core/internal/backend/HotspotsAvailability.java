@@ -38,6 +38,7 @@ public class HotspotsAvailability {
   private final Map<String, Boolean> availabilityByOpenScopeId = new HashMap<>();
   private final CopyOnWriteArrayList<Listener> listeners = new CopyOnWriteArrayList<>();
   private boolean available = true;
+  private boolean scopesInitialized;
 
   public synchronized boolean isAvailable() {
     return available;
@@ -45,11 +46,18 @@ public class HotspotsAvailability {
 
   /** The open projects at startup, kept next to a project opened in the meantime. */
   public void initializeScopes(Collection<String> openScopeIds) {
-    update(() -> openScopeIds.forEach(id -> availabilityByOpenScopeId.putIfAbsent(id, Boolean.TRUE)));
+    update(() -> {
+      scopesInitialized = true;
+      openScopeIds.forEach(id -> availabilityByOpenScopeId.putIfAbsent(id, Boolean.TRUE));
+    });
   }
 
+  /** A project that is already known keeps what the backend told about it: it can be reported opened twice, around the startup. */
   public void scopesAdded(Collection<String> openedScopeIds) {
-    update(() -> openedScopeIds.forEach(id -> availabilityByOpenScopeId.put(id, Boolean.TRUE)));
+    if (openedScopeIds.isEmpty()) {
+      return;
+    }
+    update(() -> openedScopeIds.forEach(id -> availabilityByOpenScopeId.putIfAbsent(id, Boolean.TRUE)));
   }
 
   public void scopeRemoved(String scopeId) {
@@ -64,6 +72,7 @@ public class HotspotsAvailability {
   /** Back to the state before the backend started, without telling the listeners. */
   public synchronized void reset() {
     availabilityByOpenScopeId.clear();
+    scopesInitialized = false;
     available = true;
   }
 
@@ -79,7 +88,8 @@ public class HotspotsAvailability {
     Boolean newValue = null;
     synchronized (this) {
       change.run();
-      var current = availabilityByOpenScopeId.containsValue(Boolean.TRUE);
+      // Without the startup scopes the empty map does not mean that no project is open
+      var current = !scopesInitialized || availabilityByOpenScopeId.containsValue(Boolean.TRUE);
       if (current != available) {
         available = current;
         newValue = current;
