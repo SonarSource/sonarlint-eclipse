@@ -19,14 +19,17 @@
  */
 package org.sonarlint.eclipse.core;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.eclipse.jdt.annotation.Nullable;
 import org.sonarlint.eclipse.core.internal.LogListener;
 
 public class SonarLintLogger {
   private static final SonarLintLogger instance = new SonarLintLogger();
-  private final List<LogListener> logListeners = new ArrayList<>();
+  // Listeners are registered from several threads during the startup (UI plugin, Sentry, ...) while other threads, like the
+  // backend initialization job, are already logging: a plain list fails with a ConcurrentModificationException in the logging
+  // thread, which silently killed the backend initialization.
+  private final List<LogListener> logListeners = new CopyOnWriteArrayList<>();
 
   private SonarLintLogger() {
     // singleton
