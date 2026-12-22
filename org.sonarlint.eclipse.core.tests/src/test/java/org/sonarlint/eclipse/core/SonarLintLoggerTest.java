@@ -19,6 +19,9 @@
  */
 package org.sonarlint.eclipse.core;
 
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.eclipse.jdt.annotation.Nullable;
 import org.junit.Test;
@@ -28,36 +31,68 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class SonarLintLoggerTest {
 
-  /** Listeners are registered at startup while other threads (e.g. the backend initialization) are already logging */
+  /**
+   * Listeners are registered at startup (UI plugin, Sentry, ...) while other threads, like the backend initialization,
+   * are already logging. Registering a listener while the logger is iterating over the listeners must not make the
+   * logging thread fail.
+   */
   @Test
-  public void registering_listeners_while_logging_does_not_fail() throws InterruptedException {
+  public void registering_a_listener_while_logging_does_not_fail() throws InterruptedException {
+    var insideInfo = new CountDownLatch(1);
+    var resume = new CountDownLatch(1);
+    var blockingListener = new NoOpListener() {
+      @Override
+      public void info(@Nullable String msg) {
+        insideInfo.countDown();
+        await(resume);
+      }
+    };
+    var lateMessages = new AtomicInteger();
+    var lateListener = new NoOpListener() {
+      @Override
+      public void info(@Nullable String msg) {
+        lateMessages.incrementAndGet();
+      }
+    };
+
     var failure = new AtomicReference<Throwable>();
-    var stop = new java.util.concurrent.atomic.AtomicBoolean();
-    var logging = new Thread(() -> {
+    var loggingThread = new Thread(() -> {
       try {
-        while (!stop.get()) {
-          SonarLintLogger.get().info("message");
-        }
+        SonarLintLogger.get().info("first message");
       } catch (Throwable t) {
         failure.set(t);
       }
     });
-    logging.start();
 
-    var listeners = new NoOpListener[20_000];
-    for (var i = 0; i < listeners.length && failure.get() == null; i++) {
-      listeners[i] = new NoOpListener();
-      SonarLintLogger.get().addLogListener(listeners[i]);
-    }
-    stop.set(true);
-    logging.join();
-    for (var listener : listeners) {
-      if (listener != null) {
-        SonarLintLogger.get().removeLogListener(listener);
-      }
-    }
+    SonarLintLogger.get().addLogListener(blockingListener);
+    try {
+      loggingThread.start();
+      // The logging thread is now in the middle of the iteration over the listeners
+      assertThat(insideInfo.await(10, TimeUnit.SECONDS)).isTrue();
 
-    assertThat(failure.get()).isNull();
+      SonarLintLogger.get().addLogListener(lateListener);
+      resume.countDown();
+      loggingThread.join(TimeUnit.SECONDS.toMillis(10));
+
+      assertThat(loggingThread.isAlive()).isFalse();
+      assertThat(failure.get()).isNull();
+
+      // The new listener is taken into account by the next messages
+      SonarLintLogger.get().info("second message");
+      assertThat(lateMessages).hasValue(1);
+    } finally {
+      resume.countDown();
+      SonarLintLogger.get().removeLogListener(blockingListener);
+      SonarLintLogger.get().removeLogListener(lateListener);
+    }
+  }
+
+  private static void await(CountDownLatch latch) {
+    try {
+      latch.await(10, TimeUnit.SECONDS);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
   }
 
   private static class NoOpListener implements LogListener {
