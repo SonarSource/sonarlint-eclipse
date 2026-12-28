@@ -419,7 +419,7 @@ public class SonarLintEclipseRpcClient extends SonarLintEclipseHeadlessRpcClient
       .map(Optional::get)
       .collect(Collectors.toList());
 
-    // In order for use to simplify listening to changes in ITs we log the information per configuration scope id!
+    // In order for use to simplify listening to changes in E2E tests we log the information per configuration scope id!
     for (var project : projects) {
       SonarLintLogger.get().debug("Project at '" + project.getName()
         + "' changed ready status for analysis to: " + areReadyForAnalysis);

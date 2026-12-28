@@ -133,7 +133,7 @@ jobs:
       - name: Setup settings.xml
         run: .github/scripts/setup-settings-xml.sh
 
-      - name: Run unit tests with Xvfb
+      - name: Run unit and integration tests with Xvfb
         shell: bash
         env:
           DISPLAY: :10
@@ -194,7 +194,7 @@ jobs:
   qa_connectedModeSonarQube:
     needs: [build]
     runs-on: sonar-m
-    name: QA Connected Mode SonarQube
+    name: E2E Connected Mode SonarQube
     strategy:
       fail-fast: false
       matrix:
@@ -319,9 +319,9 @@ jobs:
         shell: bash
         run: .github/scripts/start-xvfb-recording.sh "recording_${{ matrix.QA_CATEGORY }}"
 
-      - name: Run ITs (Connected Mode with SonarQube) with Xvfb
+      - name: Run E2E tests (Connected Mode with SonarQube) with Xvfb
         shell: bash
-        working-directory: its
+        working-directory: e2e
         env:
           SQ_VERSION: ${{ matrix.SQ_VERSION }}
           QA_CATEGORY: ${{ matrix.QA_CATEGORY }}
@@ -333,7 +333,7 @@ jobs:
           SONAR_CE_JAVAADDITIONALOPTS: -XX:-UseContainerSupport
         run: |
           set -euo pipefail
-          echo "Run ITs on Eclipse latest Java ${JAVA_VERSION} target and Server ${SQ_VERSION}"
+          echo "Run E2E tests on Eclipse latest Java ${JAVA_VERSION} target and Server ${SQ_VERSION}"
           mvn -B -e -V org.jacoco:jacoco-maven-plugin:prepare-agent verify \
             -P coverage,\!standaloneMode,\!connectedModeSc,\!cdtIntegration \
             -Declipse.p2.mirrors=false \
@@ -369,7 +369,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mvn-it-logs-${{ matrix.QA_CATEGORY }}
-          path: 'its/**/target/work/configuration/*.log,its/**/target/work/data/.metadata/.log'
+          path: 'e2e/**/target/work/configuration/*.log,e2e/**/target/work/data/.metadata/.log'
 
       - name: Upload Xvfb logs on failure
         if: failure()
@@ -401,7 +401,7 @@ jobs:
   qa_connectedModeSonarCloud:
     needs: [ build ]
     runs-on: sonar-m
-    name: QA Connected Mode SonarCloud
+    name: E2E Connected Mode SonarCloud
     strategy:
       fail-fast: false
       matrix:
@@ -478,9 +478,9 @@ jobs:
         shell: bash
         run: .github/scripts/start-xvfb-recording.sh "recording_${{ matrix.SQC_REGION }}"
 
-      - name: Run ITs (Connected Mode with SonarCloud)
+      - name: Run E2E tests (Connected Mode with SonarCloud)
         shell: bash
-        working-directory: its
+        working-directory: e2e
         env:
           SQC_REGION: ${{ matrix.SQC_REGION }}
           GITHUB_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).GITHUB_TOKEN }}
@@ -488,7 +488,7 @@ jobs:
           SONARCLOUD_IT_TOKEN_US: ${{ fromJSON(steps.secrets.outputs.vault).SONARCLOUD_IT_TOKEN_US }}
         run: |
           set -euo pipefail
-          echo "Run ITs on Eclipse latest Java 25 target with SonarCloud ${SQC_REGION}"
+          echo "Run E2E tests on Eclipse latest Java 25 target with SonarCloud ${SQC_REGION}"
           mvn -B -e -V org.jacoco:jacoco-maven-plugin:prepare-agent verify \
             -P coverage,\!standaloneMode,\!connectedModeSq,\!cdtIntegration \
             -Declipse.p2.mirrors=false \
@@ -524,7 +524,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mvn-it-logs-sc-${{ matrix.SQC_REGION }}
-          path: 'its/**/target/work/configuration/*.log,its/**/target/work/data/.metadata/.log'
+          path: 'e2e/**/target/work/configuration/*.log,e2e/**/target/work/data/.metadata/.log'
 
       - name: Upload Xvfb logs on failure
         if: failure()
@@ -556,7 +556,7 @@ jobs:
   qa_standaloneMode:
     needs: [ build ]
     runs-on: sonar-m
-    name: QA Standalone Mode
+    name: E2E Standalone Mode
     strategy:
       fail-fast: false
       matrix:
@@ -631,15 +631,15 @@ jobs:
         shell: bash
         run: .github/scripts/start-xvfb-recording.sh "recording_${{ matrix.TARGET_PLATFORM }}"
 
-      - name: Run ITs (Standalone Mode)
+      - name: Run E2E tests (Standalone Mode)
         shell: bash
-        working-directory: its
+        working-directory: e2e
         env:
           TARGET_PLATFORM: ${{ matrix.TARGET_PLATFORM }}
           GITHUB_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          echo "Run ITs for Standalone Mode on Eclipse ${TARGET_PLATFORM}"
+          echo "Run E2E tests for Standalone Mode on Eclipse ${TARGET_PLATFORM}"
           mvn -B -e -V org.jacoco:jacoco-maven-plugin:prepare-agent verify \
             -P coverage,\!connectedModeSq,\!connectedModeSc,\!cdtIntegration \
             -Declipse.p2.mirrors=false \
@@ -674,7 +674,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mvn-it-logs-${{ matrix.TARGET_PLATFORM }}
-          path: 'its/**/target/work/configuration/*.log,its/**/target/work/data/.metadata/.log'
+          path: 'e2e/**/target/work/configuration/*.log,e2e/**/target/work/data/.metadata/.log'
 
       - name: Upload Xvfb logs on failure
         if: failure()
@@ -696,7 +696,7 @@ jobs:
         if: failure()
         uses: step-security/test-reporter@033644e32639f3077b48dc7c3a692b15fb929c8d # v3.0.0
         with:
-          name: QA Standalone ${{ matrix.TARGET_PLATFORM }} Test Report
+          name: E2E Standalone ${{ matrix.TARGET_PLATFORM }} Test Report
           reporter: java-junit
           path: '**/target/surefire-reports/TEST-*.xml,**/target/failsafe-reports/*.xml'
           list-suites: failed
@@ -706,7 +706,7 @@ jobs:
   qa_cdtIntegration:
     needs: [ build ]
     runs-on: sonar-m
-    name: QA CDT Integration
+    name: E2E CDT Integration
     strategy:
       fail-fast: false
       matrix:
@@ -781,15 +781,15 @@ jobs:
         shell: bash
         run: .github/scripts/start-xvfb-recording.sh "recording_cdt_${{ matrix.TARGET_PLATFORM }}"
 
-      - name: Run ITs (CDT Integration)
+      - name: Run E2E tests (CDT Integration)
         shell: bash
-        working-directory: its
+        working-directory: e2e
         env:
           TARGET_PLATFORM: ${{ matrix.TARGET_PLATFORM }}
           GITHUB_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          echo "Run ITs for CDT Integration on Eclipse ${TARGET_PLATFORM}"
+          echo "Run E2E tests for CDT Integration on Eclipse ${TARGET_PLATFORM}"
           mvn -B -e -V org.jacoco:jacoco-maven-plugin:prepare-agent verify \
             -P coverage,\!standaloneMode,\!connectedModeSq,\!connectedModeSc \
             -Declipse.p2.mirrors=false \
@@ -824,7 +824,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mvn-it-logs-cdt-${{ matrix.TARGET_PLATFORM }}
-          path: 'its/**/target/work/configuration/*.log,its/**/target/work/data/.metadata/.log'
+          path: 'e2e/**/target/work/configuration/*.log,e2e/**/target/work/data/.metadata/.log'
 
       - name: Upload Xvfb logs on failure
         if: failure()
@@ -846,7 +846,7 @@ jobs:
         if: failure()
         uses: step-security/test-reporter@033644e32639f3077b48dc7c3a692b15fb929c8d # v3.0.0
         with:
-          name: QA CDT ${{ matrix.TARGET_PLATFORM }} Test Report
+          name: E2E CDT ${{ matrix.TARGET_PLATFORM }} Test Report
           reporter: java-junit
           path: '**/target/surefire-reports/TEST-*.xml,**/target/failsafe-reports/*.xml'
           list-suites: failed

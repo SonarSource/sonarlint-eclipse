@@ -20,7 +20,7 @@
       <repository id="eclipse-releases-2022-06" location="https://repox.jfrog.io/artifactory/eclipse-releases-2022-06/202206151000/" />
     </location>
     
-    <!-- INFO: Here we don't reference "org.sonarlint.eclipse.its" project as Maven won't find it! -->
+    <!-- INFO: Here we don't reference "org.sonarlint.eclipse.e2e" project as Maven won't find it! -->
     <location type="Target" uri="file:${project_loc:/sonarlint-eclipse-parent}/target-platforms/commons-build.target"/>
     
     <location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">

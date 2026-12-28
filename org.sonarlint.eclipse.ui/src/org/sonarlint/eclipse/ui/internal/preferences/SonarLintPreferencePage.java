@@ -255,7 +255,7 @@ public class SonarLintPreferencePage extends FieldEditorPreferencePage implement
       // INFO: We cannot schedule it immediately as the OpenIssueInEclipseJob might be faster than the preferences
       // dialog closing. It will focus the MessageDialog when the issue cannot be found but in order to access it
       // we have to close the preferences dialog which cannot be focused.
-      // -> This is a corner case but just in case (e.g. ITs crashing on our side because they're too fast).
+      // -> This is a corner case but just in case (e.g. E2E tests crashing on our side because they're too fast).
       new OpenIssueInEclipseJob(openIssueContext).schedule(1000);
     }
 
