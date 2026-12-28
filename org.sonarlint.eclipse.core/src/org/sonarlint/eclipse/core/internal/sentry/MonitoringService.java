@@ -31,7 +31,7 @@ public class MonitoringService {
 
   /**
    *  We are only in a Dogfooding environment enabling Sentry.io when not specifically disabled and when the
-   *  environment variable is set correctly. The system property should only be used on UTs/ITs!
+   *  environment variable is set correctly. The system property should only be used on UTs/E2E tests!
    */
   public static boolean isDogfoodingEnvironment() {
     return System.getProperty("sonarlint.internal.disableDogfooding") == null

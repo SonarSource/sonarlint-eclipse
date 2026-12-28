@@ -34,7 +34,7 @@ Export-Package: org.sonarlint.eclipse.ui.internal;x-friends:="org.sonarlint.ecli
  org.sonarlint.eclipse.ui.internal.popup;x-friends:="org.sonarlint.eclipse.core.tests",
  org.sonarlint.eclipse.ui.internal.properties;x-friends:="org.sonarlint.eclipse.core.tests",
  org.sonarlint.eclipse.ui.internal.util;x-friends:="org.sonarlint.eclipse.core.tests",
- org.sonarlint.eclipse.ui.internal.views.issues;x-friends:="org.sonarlint.eclipse.its",
+ org.sonarlint.eclipse.ui.internal.views.issues;x-friends:="org.sonarlint.eclipse.e2e",
  org.sonarlint.eclipse.ui.quickfixes;x-internal:=true,
  org.sonarlint.eclipse.ui.rule
 Bundle-RequiredExecutionEnvironment: JavaSE-11
