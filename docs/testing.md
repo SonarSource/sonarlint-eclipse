@@ -67,3 +67,6 @@ mvn clean verify -Dtest=PopupUtilsTest       # one test class
 E2E tests need the update site from `mvn clean verify -DskipTests`, and a `-Dtarget.platform` naming a file in `target-platforms/`.
 `e2e/README.md` holds the command for each module; add `-Dtest=<Class>` to it to run one class. For `latest-java-25`, CI also raises JAXP size limits through `MAVEN_OPTS`
 (`.github/workflows/build.yml`); set the same if target platform resolution fails with `JAXP00010003`.
+
+For the SonarQube Cloud module, `export SONARCLOUD_IT_TOKEN` and then call `mvn` without the `env` prefix shown in
+`e2e/README.md`, so that the token stays off the command line.
