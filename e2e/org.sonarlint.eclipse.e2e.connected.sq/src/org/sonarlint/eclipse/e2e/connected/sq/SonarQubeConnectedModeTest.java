@@ -30,6 +30,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import org.awaitility.Awaitility;
 import org.eclipse.reddeer.common.wait.TimePeriod;
 import org.eclipse.reddeer.common.wait.WaitUntil;
@@ -530,13 +531,17 @@ public class SonarQubeConnectedModeTest extends AbstractSonarQubeConnectedModeTe
 
     openFileAndWaitForAnalysisCompletion(rootProject.getResource("src/main/java", "taint", "taint_issue.java"));
 
-    await().untilAsserted(() -> assertThat(onTheFlyView.getItems()).hasSize(2));
+    var standaloneIssues = await().until(() -> onTheFlyView.getIssues().stream()
+      .map(SonarLintIssueMarker::getDescription)
+      .collect(Collectors.toList()), issues -> !issues.isEmpty());
 
     setFocusOnNewCode(true);
 
     openFileAndWaitForAnalysisCompletion(rootProject.getResource("src/main/java", "taint", "taint_issue.java"));
 
-    await().untilAsserted(() -> assertThat(onTheFlyView.getItems()).hasSize(2));
+    await().untilAsserted(() -> assertThat(onTheFlyView.getIssues())
+      .extracting(SonarLintIssueMarker::getDescription)
+      .containsExactlyInAnyOrderElementsOf(standaloneIssues));
 
     setFocusOnNewCode(false);
 
@@ -547,7 +552,9 @@ public class SonarQubeConnectedModeTest extends AbstractSonarQubeConnectedModeTe
 
     waitForAnalysisReady(MAVEN_TAINT_PROJECT_KEY);
 
-    await().untilAsserted(() -> assertThat(onTheFlyView.getItems()).hasSize(2));
+    var connectedIssues = await().until(() -> onTheFlyView.getIssues().stream()
+      .map(SonarLintIssueMarker::getDescription)
+      .collect(Collectors.toList()), issues -> !issues.isEmpty());
     await().untilAsserted(() -> assertThat(taintVulnerabilitiesView.getItems()).hasSize(1));
 
     new DefaultLink(shellByName("SonarQube - Taint vulnerability found").get(), "Show in view").click();
@@ -585,7 +592,9 @@ public class SonarQubeConnectedModeTest extends AbstractSonarQubeConnectedModeTe
 
     waitForAnalysisReady(MAVEN_TAINT_PROJECT_KEY);
 
-    await().untilAsserted(() -> assertThat(onTheFlyView.getItems()).hasSize(2));
+    await().untilAsserted(() -> assertThat(onTheFlyView.getIssues())
+      .extracting(SonarLintIssueMarker::getDescription)
+      .containsExactlyInAnyOrderElementsOf(connectedIssues));
     await().untilAsserted(() -> assertThat(taintVulnerabilitiesView.getItems()).hasSize(1));
 
     setFocusOnNewCode(true);
