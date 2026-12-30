@@ -32,6 +32,7 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.Path;
 import org.eclipse.jdt.annotation.Nullable;
 import org.junit.After;
+import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -56,7 +57,6 @@ import org.sonarsource.sonarlint.core.rpc.protocol.common.RuleType;
 import org.sonarsource.sonarlint.core.rpc.protocol.common.SoftwareQuality;
 import org.sonarsource.sonarlint.core.rpc.protocol.common.StandardModeDetails;
 import org.sonarsource.sonarlint.core.rpc.protocol.common.TextRangeDto;
-import org.junit.Ignore;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
@@ -64,17 +64,16 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
-//TODO SLE-1312 Investigate and fix flaky tests
-@Ignore("Flaky Tests")
 public class SonarLintMarkerUpdaterTest extends SonarTestCase {
 
   private static IProject project;
+  private static LogListener listener;
   private static final List<String> errors = new ArrayList<>();
   private DefaultSonarLintFileAdapter sonarLintFile;
 
   @BeforeClass
   public static void prepare() throws Exception {
-    SonarLintLogger.get().addLogListener(new LogListener() {
+    listener = new LogListener() {
       @Override
       public void info(String msg) {
         // We ignore info messages in UTs
@@ -116,8 +115,14 @@ public class SonarLintMarkerUpdaterTest extends SonarTestCase {
       public void traceIdeMessage(@Nullable String msg, Throwable t) {
         // INFO: We ignore Eclipse-specific tracing in UTs
       }
-    });
+    };
+    SonarLintLogger.get().addLogListener(listener);
     project = importEclipseProject("reference");
+  }
+
+  @AfterClass
+  public static void removeLogListener() {
+    SonarLintLogger.get().removeLogListener(listener);
   }
 
   @Before

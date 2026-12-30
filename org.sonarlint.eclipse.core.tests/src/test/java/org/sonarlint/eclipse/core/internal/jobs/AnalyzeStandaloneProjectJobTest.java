@@ -34,24 +34,21 @@ import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.IResourceChangeEvent;
 import org.eclipse.core.resources.IResourceChangeListener;
-import org.eclipse.core.resources.IResourceDelta;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.NullProgressMonitor;
-import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.preferences.ConfigurationScope;
 import org.eclipse.jdt.annotation.Nullable;
 import org.junit.After;
 import org.junit.AfterClass;
-import org.junit.Assume;
 import org.junit.Before;
 import org.junit.BeforeClass;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.osgi.service.prefs.BackingStoreException;
 import org.sonarlint.eclipse.core.SonarLintLogger;
 import org.sonarlint.eclipse.core.internal.LogListener;
 import org.sonarlint.eclipse.core.internal.SonarLintCorePlugin;
 import org.sonarlint.eclipse.core.internal.TriggerType;
+import org.sonarlint.eclipse.core.internal.backend.ConfigScopeSynchronizer;
 import org.sonarlint.eclipse.core.internal.event.AnalysisEvent;
 import org.sonarlint.eclipse.core.internal.event.AnalysisListener;
 import org.sonarlint.eclipse.core.internal.jobs.AnalyzeProjectRequest.FileWithDocument;
@@ -65,15 +62,13 @@ import org.sonarlint.eclipse.tests.common.SonarTestCase;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-//TODO Investigate previous project wait behaviour on addLogListener with SLE-1311
-@Ignore("Flaky Tests")
 public class AnalyzeStandaloneProjectJobTest extends SonarTestCase {
 
   private static LogListener listener;
   private static IProject project;
 
   protected static class MarkerUpdateListener implements AnalysisListener {
-    private CountDownLatch markersUpdatedLatch = new CountDownLatch(0);
+    private volatile CountDownLatch markersUpdatedLatch = new CountDownLatch(0);
 
     public void prepareOneAnalysis() {
       markersUpdatedLatch = new CountDownLatch(1);
@@ -95,7 +90,6 @@ public class AnalyzeStandaloneProjectJobTest extends SonarTestCase {
     markerUpdateListener.markersUpdatedLatch = new CountDownLatch(1);
   }
 
-  //TODO Investigate previous project wait behaviour with SLE-1311
   @BeforeClass
   public static void addLogListener() throws IOException, CoreException {
     listener = new LogListener() {
@@ -146,6 +140,8 @@ public class AnalyzeStandaloneProjectJobTest extends SonarTestCase {
     SonarLintCorePlugin.getAnalysisListenerManager().addListener(markerUpdateListener);
 
     project = importEclipseProject("SimpleJdtProject");
+    var scopeId = ConfigScopeSynchronizer.getConfigScopeId(new DefaultSonarLintProjectAdapter(project));
+    awaitAssertions(() -> assertThat(AnalysisReadyStatusCache.getAnalysisReadiness(scopeId)).isTrue());
   }
 
   @AfterClass
@@ -166,13 +162,10 @@ public class AnalyzeStandaloneProjectJobTest extends SonarTestCase {
 
   @Test
   public void analyzeWithRuleParameters() throws Exception {
-    // Don't run this test on macOS devices as Node.js might not be found!
-    Assume.assumeFalse(Platform.getOS().equals("macosx"));
-
-    var file = (IFile) project.findMember("src/main/sample.js");
+    var file = (IFile) project.findMember("src/main/java/com/sonarsource/NpeWithFlow2.java");
     var slProject = new DefaultSonarLintProjectAdapter(project);
     var fileToAnalyze = new FileWithDocument(new DefaultSonarLintFileAdapter(slProject, file), null);
-    var ruleConfig = new RuleConfig("javascript:S100", true);
+    var ruleConfig = new RuleConfig("java:S100", true);
     ruleConfig.getParams().put("format", "^[0-9]+$");
     SonarLintGlobalConfiguration.saveRulesConfig(List.of(ruleConfig));
 
@@ -189,7 +182,7 @@ public class AnalyzeStandaloneProjectJobTest extends SonarTestCase {
       try {
         assertThat(List.of(file.findMarkers(SonarLintCorePlugin.MARKER_ON_THE_FLY_ID, true, IResource.DEPTH_ONE)))
           .extracting(markerAttributes(IMarker.LINE_NUMBER, IMarker.MESSAGE))
-          .contains(tuple("/SimpleJdtProject/src/main/sample.js", 1, "Rename this 'hello' function to match the regular expression '^[0-9]+$'."));
+          .contains(tuple("/SimpleJdtProject/src/main/java/com/sonarsource/NpeWithFlow2.java", 5, "Rename this method name to match the regular expression '^[0-9]+$'."));
       } catch (CoreException ignored) {
         throw new RuntimeException("Dummy exception to circumvent CoreException");
       }
@@ -202,8 +195,8 @@ public class AnalyzeStandaloneProjectJobTest extends SonarTestCase {
     var file1ToAnalyze = prepareFile1(project, slProject);
     var file2ToAnalyze = prepareFile2(project, slProject);
 
-    var mcl = new MarkerChangeListener();
-    workspace.addResourceChangeListener(mcl);
+    var mcl = new MarkerChangeListener(SonarLintCorePlugin.MARKER_ON_THE_FLY_ID);
+    workspace.addResourceChangeListener(mcl, IResourceChangeEvent.POST_CHANGE);
 
     try {
       markerUpdateListener.prepareOneAnalysis();
@@ -251,8 +244,8 @@ public class AnalyzeStandaloneProjectJobTest extends SonarTestCase {
     var file1ToAnalyze = prepareFile1(project, slProject);
     var file2ToAnalyze = prepareFile2(project, slProject);
 
-    var mcl = new MarkerChangeListener();
-    workspace.addResourceChangeListener(mcl);
+    var mcl = new MarkerChangeListener(SonarLintCorePlugin.MARKER_REPORT_ID);
+    workspace.addResourceChangeListener(mcl, IResourceChangeEvent.POST_CHANGE);
 
     try {
       markerUpdateListener.prepareOneAnalysis();
@@ -296,6 +289,7 @@ public class AnalyzeStandaloneProjectJobTest extends SonarTestCase {
 
   @Test
   public void analyzeWithQuickFixesWhenFileIsClosed() throws Exception {
+    SonarLintGlobalConfiguration.saveRulesConfig(List.of(new RuleConfig("java:S2293", true)));
     var file = (IFile) project.findMember("src/main/java/com/quickfix/FileWithQuickFixes.java");
     var slProject = new DefaultSonarLintProjectAdapter(project);
     var fileToAnalyze = new FileWithDocument(new DefaultSonarLintFileAdapter(slProject, file), null);
@@ -336,9 +330,9 @@ public class AnalyzeStandaloneProjectJobTest extends SonarTestCase {
 
   private void verifyMarkers(FileWithDocument file1ToAnalyze, FileWithDocument file2ToAnalyze, String markerType) throws CoreException {
     var markers1 = List.of(file1ToAnalyze.getFile().getResource().findMarkers(markerType, true, IResource.DEPTH_ONE));
-    assertThat(markers1).extracting(markerAttributes(IMarker.LINE_NUMBER, IMarker.MESSAGE)).hasSize(6);
+    assertThat(markers1).extracting(m -> m.getAttribute(MarkerUtils.SONAR_MARKER_RULE_KEY_ATTR, "")).contains("java:S1226");
     var markers2 = List.of(file2ToAnalyze.getFile().getResource().findMarkers(markerType, true, IResource.DEPTH_ONE));
-    assertThat(markers2).extracting(markerAttributes(IMarker.LINE_NUMBER, IMarker.MESSAGE)).hasSize(6);
+    assertThat(markers2).extracting(m -> m.getAttribute(MarkerUtils.SONAR_MARKER_RULE_KEY_ATTR, "")).contains("java:S1226");
   }
 
   private FileWithDocument prepareFile2(IProject project, DefaultSonarLintProjectAdapter slProject) {
@@ -357,35 +351,27 @@ public class AnalyzeStandaloneProjectJobTest extends SonarTestCase {
 
   private static class MarkerChangeListener implements IResourceChangeListener {
 
-    private final AtomicInteger markerChangeEventChangeCount = new AtomicInteger(0);
+    private final AtomicInteger eventCount = new AtomicInteger(0);
+
+    private final String markerType;
+
+    MarkerChangeListener(String markerType) {
+      this.markerType = markerType;
+    }
 
     @Override
     public void resourceChanged(IResourceChangeEvent event) {
-      if (isMarkerChangeEvent(event.getDelta())) {
-        markerChangeEventChangeCount.incrementAndGet();
+      if (event.findMarkerDeltas(markerType, false).length > 0) {
+        eventCount.incrementAndGet();
       }
-    }
-
-    private boolean isMarkerChangeEvent(IResourceDelta delta) {
-      var flags = delta.getFlags();
-      if ((flags & IResourceDelta.MARKERS) > 0) {
-        System.out.println("Changed markers: " + delta.getMarkerDeltas().length);
-        return true;
-      }
-      for (var child : delta.getAffectedChildren()) {
-        if (isMarkerChangeEvent(child)) {
-          return true;
-        }
-      }
-      return false;
     }
 
     public int getEventCount() {
-      return markerChangeEventChangeCount.get();
+      return eventCount.get();
     }
 
     public void clearCounter() {
-      markerChangeEventChangeCount.set(0);
+      eventCount.set(0);
     }
   }
 

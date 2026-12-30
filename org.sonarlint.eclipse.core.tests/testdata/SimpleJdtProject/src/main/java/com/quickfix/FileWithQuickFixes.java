@@ -6,6 +6,6 @@ public class FileWithQuickFixes {
 
   public int foo(boolean a, String foo) {
     List<String> list = new ArrayList<String>();
-    return 0;
+    return list.size();
   }
 }
