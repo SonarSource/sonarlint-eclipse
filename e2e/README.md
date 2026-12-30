@@ -29,6 +29,13 @@ background (not for the main SonarQube for Eclipse project tho if not also impor
 
 ## Running the Tests
 
+With `-Dtarget.platform=latest-java-25`, CI raises the JAXP size limits. Set the same if target platform resolution fails
+with `JAXP00010003`:
+
+```
+export MAVEN_OPTS="-Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0"
+```
+
 When imported inside Eclipse, the tests can be run simply via the RedDeer context menu options, but only tests of one
 module should be run at most, or only one test class or one specific test. This is due to the different modules using
 different "runtime definitions" (the `.product` files) for the Tycho/Surefire test runtime for starting an Eclipse IDE
