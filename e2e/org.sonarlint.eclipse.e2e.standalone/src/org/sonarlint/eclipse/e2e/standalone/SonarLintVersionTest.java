@@ -19,6 +19,7 @@
  */
 package org.sonarlint.eclipse.e2e.standalone;
 
+import org.junit.Assume;
 import org.junit.Test;
 import org.sonarlint.eclipse.e2e.shared.AbstractSonarLintTest;
 import org.sonarlint.eclipse.e2e.shared.reddeer.preferences.ReleaseNotesPreferences;
@@ -33,13 +34,19 @@ import static org.awaitility.Awaitility.await;
  *
  *  This must be done on its own E2E test runtime because we cannot restart Eclipse when running with Reddeer!
  */
-public class SonarLintVersionTests extends AbstractSonarLintTest {
+public class SonarLintVersionTest extends AbstractSonarLintTest {
   @Test
   public void test_ReleaseNotes_preferences() {
-    var releaseNotesPreferences = ReleaseNotesPreferences.open();
+    // Because the CI can only provide GTK 4+ WebKit libraries, Eclipse 4.17 requires GTK3 tho!
+    Assume.assumeTrue(!"oldest-java-11_e417".equals(System.getProperty("target.platform")));
 
-    await().untilAsserted(
-      () -> assertThat(releaseNotesPreferences.getFlatTextContent())
-        .contains("<h2>Older releases</h2>"));
+    var releaseNotesPreferences = ReleaseNotesPreferences.open();
+    try {
+      await().untilAsserted(
+        () -> assertThat(releaseNotesPreferences.getFlatTextContent())
+          .contains("Older releases"));
+    } finally {
+      releaseNotesPreferences.cancel();
+    }
   }
 }
