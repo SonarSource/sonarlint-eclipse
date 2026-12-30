@@ -422,10 +422,6 @@ public class SonarQubeConnectedModeTest extends AbstractSonarQubeConnectedModeTe
   // E2E test for the "Mark issue as ..." dialog without and then with permission
   @Test
   public void test_MarkIssueAs_Dialog() {
-    // INFO: It is flaky when running on top of the oldest Eclipse version but works fine in the other test cases,
-    // therefore it should be skipped in that particular situation!
-    Assume.assumeFalse(System.getProperty("target.platform", "latest").startsWith("oldest"));
-
     // 1) Create project on SonarQube
     adminWsClient.projects()
       .create(new CreateRequest()
