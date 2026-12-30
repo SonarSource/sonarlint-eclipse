@@ -33,7 +33,7 @@ import static org.awaitility.Awaitility.await;
  *
  *  This must be done on its own E2E test runtime because we cannot restart Eclipse when running with Reddeer!
  */
-public class SonarLintVersionTests extends AbstractSonarLintTest {
+public class SonarLintVersionTest extends AbstractSonarLintTest {
   @Test
   public void test_ReleaseNotes_preferences() {
     var releaseNotesPreferences = ReleaseNotesPreferences.open();
