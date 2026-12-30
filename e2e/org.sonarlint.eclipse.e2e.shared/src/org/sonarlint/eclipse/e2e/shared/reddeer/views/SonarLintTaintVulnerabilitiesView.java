@@ -38,7 +38,12 @@ public class SonarLintTaintVulnerabilitiesView extends AbstractMarkersSupportVie
     activate();
     new WaitUntil(new SonarLintTaintVulnerabilitiesViewMarkerIsUpdating(), TimePeriod.MEDIUM, false);
     new WaitWhile(new SonarLintTaintVulnerabilitiesViewMarkerIsUpdating());
-    return new DefaultTree(cTabItem).getItems();
+    return getTree().getItems();
+  }
+
+  public DefaultTree getTree() {
+    activate();
+    return new DefaultTree(cTabItem);
   }
 
   private class SonarLintTaintVulnerabilitiesViewMarkerIsUpdating extends AbstractExtendedMarkersViewIsUpdating {

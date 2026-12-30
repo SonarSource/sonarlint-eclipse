@@ -30,6 +30,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import org.awaitility.Awaitility;
 import org.eclipse.reddeer.common.wait.TimePeriod;
 import org.eclipse.reddeer.common.wait.WaitUntil;
@@ -421,10 +422,6 @@ public class SonarQubeConnectedModeTest extends AbstractSonarQubeConnectedModeTe
   // E2E test for the "Mark issue as ..." dialog without and then with permission
   @Test
   public void test_MarkIssueAs_Dialog() {
-    // INFO: It is flaky when running on top of the oldest Eclipse version but works fine in the other test cases,
-    // therefore it should be skipped in that particular situation!
-    Assume.assumeTrue(!"oldest".equals(System.getProperty("target.platform")));
-
     // 1) Create project on SonarQube
     adminWsClient.projects()
       .create(new CreateRequest()
@@ -510,8 +507,6 @@ public class SonarQubeConnectedModeTest extends AbstractSonarQubeConnectedModeTe
   // E2E test for focusing on new code in connected mode
   @Test
   public void test_new_code_period_preference() {
-    Assume.assumeTrue("latest".equals(System.getProperty("target.platform", "latest")));
-
     // 1) create project on server / run first analysis
     adminWsClient.projects()
       .create(new CreateRequest()
@@ -532,13 +527,17 @@ public class SonarQubeConnectedModeTest extends AbstractSonarQubeConnectedModeTe
 
     openFileAndWaitForAnalysisCompletion(rootProject.getResource("src/main/java", "taint", "taint_issue.java"));
 
-    await().untilAsserted(() -> assertThat(onTheFlyView.getItems()).hasSize(2));
+    var standaloneIssues = await().until(() -> onTheFlyView.getIssues().stream()
+      .map(SonarLintIssueMarker::getDescription)
+      .collect(Collectors.toList()), issues -> !issues.isEmpty());
 
     setFocusOnNewCode(true);
 
     openFileAndWaitForAnalysisCompletion(rootProject.getResource("src/main/java", "taint", "taint_issue.java"));
 
-    await().untilAsserted(() -> assertThat(onTheFlyView.getItems()).hasSize(2));
+    await().untilAsserted(() -> assertThat(onTheFlyView.getIssues())
+      .extracting(SonarLintIssueMarker::getDescription)
+      .containsExactlyInAnyOrderElementsOf(standaloneIssues));
 
     setFocusOnNewCode(false);
 
@@ -549,10 +548,25 @@ public class SonarQubeConnectedModeTest extends AbstractSonarQubeConnectedModeTe
 
     waitForAnalysisReady(MAVEN_TAINT_PROJECT_KEY);
 
-    await().untilAsserted(() -> assertThat(onTheFlyView.getItems()).hasSize(2));
+    var connectedIssues = await().until(() -> onTheFlyView.getIssues().stream()
+      .map(SonarLintIssueMarker::getDescription)
+      .collect(Collectors.toList()), issues -> !issues.isEmpty());
     await().untilAsserted(() -> assertThat(taintVulnerabilitiesView.getItems()).hasSize(1));
 
     new DefaultLink(shellByName("SonarQube - Taint vulnerability found").get(), "Show in view").click();
+
+    taintVulnerabilitiesView.getItems().get(0).doubleClick();
+    // The path traversal sink is on line 15 of taint_issue.java.
+    await().untilAsserted(() -> assertThat(new TextEditor().getCursorPosition().x).isEqualTo(14));
+
+    taintVulnerabilitiesView.getItems().get(0).select();
+    var tree = taintVulnerabilitiesView.getTree();
+    assertThat(new ContextMenuItem(tree, "Open in browser").isEnabled()).isTrue();
+    new ContextMenuItem(tree, "Mark Issue as...").select();
+    var dialog = new MarkIssueAsDialog();
+    dialog.selectFalsePositive();
+    // Keep the vulnerability open for the new code period assertions below.
+    dialog.close();
 
     // 4) unbind project / set new code period to "previous version" / run second analysis with a new version
     var bindingsView = new BindingsView();
@@ -574,7 +588,9 @@ public class SonarQubeConnectedModeTest extends AbstractSonarQubeConnectedModeTe
 
     waitForAnalysisReady(MAVEN_TAINT_PROJECT_KEY);
 
-    await().untilAsserted(() -> assertThat(onTheFlyView.getItems()).hasSize(2));
+    await().untilAsserted(() -> assertThat(onTheFlyView.getIssues())
+      .extracting(SonarLintIssueMarker::getDescription)
+      .containsExactlyInAnyOrderElementsOf(connectedIssues));
     await().untilAsserted(() -> assertThat(taintVulnerabilitiesView.getItems()).hasSize(1));
 
     setFocusOnNewCode(true);

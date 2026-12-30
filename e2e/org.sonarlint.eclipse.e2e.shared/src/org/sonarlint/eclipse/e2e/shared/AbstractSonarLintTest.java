@@ -132,15 +132,6 @@ public abstract class AbstractSonarLintTest {
     System.clearProperty("sonarlint.internal.ignoreNoAutomaticBuildWarning");
     System.clearProperty("sonarlint.internal.hideVersionHint");
 
-    // remove warning about soon unsupported version (there can be multiple)
-    if ("oldest".equals(System.getProperty("target.platform"))) {
-      Optional<DefaultShell> dialog;
-      do {
-        dialog = shellByName("SonarQube for Eclipse - New user survey");
-        dialog.ifPresent(DefaultShell::close);
-      } while (dialog.isPresent());
-    }
-
     // File associations must be set explicitly on macOS!
     restoreDefaultFileAssociationConfiguration();
   }
