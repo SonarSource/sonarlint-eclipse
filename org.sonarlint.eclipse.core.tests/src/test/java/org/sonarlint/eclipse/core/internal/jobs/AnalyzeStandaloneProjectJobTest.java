@@ -45,13 +45,13 @@ import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.Before;
 import org.junit.BeforeClass;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.osgi.service.prefs.BackingStoreException;
 import org.sonarlint.eclipse.core.SonarLintLogger;
 import org.sonarlint.eclipse.core.internal.LogListener;
 import org.sonarlint.eclipse.core.internal.SonarLintCorePlugin;
 import org.sonarlint.eclipse.core.internal.TriggerType;
+import org.sonarlint.eclipse.core.internal.backend.ConfigScopeSynchronizer;
 import org.sonarlint.eclipse.core.internal.event.AnalysisEvent;
 import org.sonarlint.eclipse.core.internal.event.AnalysisListener;
 import org.sonarlint.eclipse.core.internal.jobs.AnalyzeProjectRequest.FileWithDocument;
@@ -65,8 +65,6 @@ import org.sonarlint.eclipse.tests.common.SonarTestCase;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-//TODO Investigate previous project wait behaviour on addLogListener with SLE-1311
-@Ignore("Flaky Tests")
 public class AnalyzeStandaloneProjectJobTest extends SonarTestCase {
 
   private static LogListener listener;
@@ -95,7 +93,6 @@ public class AnalyzeStandaloneProjectJobTest extends SonarTestCase {
     markerUpdateListener.markersUpdatedLatch = new CountDownLatch(1);
   }
 
-  //TODO Investigate previous project wait behaviour with SLE-1311
   @BeforeClass
   public static void addLogListener() throws IOException, CoreException {
     listener = new LogListener() {
@@ -146,6 +143,8 @@ public class AnalyzeStandaloneProjectJobTest extends SonarTestCase {
     SonarLintCorePlugin.getAnalysisListenerManager().addListener(markerUpdateListener);
 
     project = importEclipseProject("SimpleJdtProject");
+    var scopeId = ConfigScopeSynchronizer.getConfigScopeId(new DefaultSonarLintProjectAdapter(project));
+    awaitAssertions(() -> assertThat(AnalysisReadyStatusCache.getAnalysisReadiness(scopeId)).isTrue());
   }
 
   @AfterClass
