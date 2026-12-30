@@ -43,8 +43,7 @@ mvn clean verify                              # build and run org.sonarlint.ecli
 
 ## Tests
 
-Default to a test in `org.sonarlint.eclipse.core.tests`; add an `e2e/` test only for what it cannot cover.
-Read `docs/testing.md` before writing a test.
+Read `docs/testing.md` before writing or changing tests.
 
 ## Editing constraints
 
