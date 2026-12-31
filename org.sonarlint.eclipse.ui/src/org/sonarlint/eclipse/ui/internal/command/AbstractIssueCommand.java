@@ -55,7 +55,7 @@ public abstract class AbstractIssueCommand extends AbstractHandler {
     var elems = selection.toList();
     for (var elem : elems) {
       var marker = SonarLintUtils.adapt(elem, IMarker.class,
-        "[AbstractIssueCommand#getSelectedMarker] Try get marker of object '" + elem + "'");
+        () -> "[AbstractIssueCommand#getSelectedMarker] Try get marker of object '" + elem + "'");
       if (marker != null) {
         selectedSonarMarkers.add(marker);
       }
@@ -66,7 +66,7 @@ public abstract class AbstractIssueCommand extends AbstractHandler {
   /** Check for issue binding: Either SonarQube or SonarCloud */
   protected static Optional<ResolvedBinding> getBinding(IMarker marker) {
     var slFile = SonarLintUtils.adapt(marker.getResource(), ISonarLintFile.class,
-      "[AbstractIssueCommand#getBinding] Try get file of marker '" + marker + "'");
+      () -> "[AbstractIssueCommand#getBinding] Try get file of marker '" + marker + "'");
     if (slFile == null) {
       return Optional.empty();
     }

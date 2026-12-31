@@ -112,7 +112,7 @@ public class SonarLintMarkerResolutionGenerator implements IMarkerResolutionGene
 
   private static boolean isStandaloneIssue(IMarker marker) {
     var sonarLintFile = SonarLintUtils.adapt(marker.getResource(), ISonarLintFile.class,
-      "[SonarLintMarkerResolutionGenerator#isStandaloneIssue] Try get file of marker '" + marker.toString() + "'");
+      () -> "[SonarLintMarkerResolutionGenerator#isStandaloneIssue] Try get file of marker '" + marker.toString() + "'");
     if (sonarLintFile == null) {
       return false;
     }

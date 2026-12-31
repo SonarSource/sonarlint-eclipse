@@ -127,7 +127,7 @@ public class DefaultSonarLintProjectAdapter implements ISonarLintProject {
             return false;
           }
           var sonarLintFile = SonarLintUtils.adapt(resource, ISonarLintFile.class,
-            "[DefaultSonarLintProjectAdapter#files] Try get file of resource '" + resource + "'");
+            () -> "[DefaultSonarLintProjectAdapter#files] Try get file of resource '" + resource + "'");
           if (sonarLintFile != null) {
             if (!SonarLintUtils.hasSupportedCharset(sonarLintFile)) {
               return false;
@@ -208,10 +208,10 @@ public class DefaultSonarLintProjectAdapter implements ISonarLintProject {
 
   private static void collect(Subscriber subscriber, IResource resource, Collection<ISonarLintFile> changedFiles) throws TeamException {
     var file = SonarLintUtils.adapt(resource, IFile.class,
-      "[DefaultSonarLintProjectAdapter#collect] Try get Eclipse file of resource '" + resource + "'");
+      () -> "[DefaultSonarLintProjectAdapter#collect] Try get Eclipse file of resource '" + resource + "'");
     if (file != null) {
       var sonarLintFile = SonarLintUtils.adapt(file, ISonarLintFile.class,
-        "[DefaultSonarLintProjectAdapter#collect] Try get file of Eclipse file '" + file + "'");
+        () -> "[DefaultSonarLintProjectAdapter#collect] Try get file of Eclipse file '" + file + "'");
       if (sonarLintFile != null) {
         var syncInfo = subscriber.getSyncInfo(resource);
         if (syncInfo != null && !SyncInfo.isInSync(syncInfo.getKind())) {

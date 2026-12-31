@@ -61,7 +61,7 @@ public class DefaultSonarLintAdapterFactoryTest extends SonarTestCase {
     var cobolFile = new CobolFile(filePath, tempProject);
 
     var sonarLintFile = SonarLintUtils.adapt(cobolFile, ISonarLintFile.class,
-      "[DefaultSonarLintAdapterFactoryTest#mimic_cobol_ide] Try get file from COBOL '" + cobolFile.getName() + "'");
+      () -> "[DefaultSonarLintAdapterFactoryTest#mimic_cobol_ide] Try get file from COBOL '" + cobolFile.getName() + "'");
 
     assertThat(sonarLintFile).isNotNull();
     assertThat(sonarLintFile.getProject().getName()).isEqualTo("module");

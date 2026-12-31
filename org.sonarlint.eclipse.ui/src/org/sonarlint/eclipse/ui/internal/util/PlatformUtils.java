@@ -199,10 +199,10 @@ public final class PlatformUtils {
         continue;
       }
       var editorFile = SonarLintUtils.adapt(part.getEditorInput(), IFile.class,
-        "[PlatformUtils#findInOtherEditors] Try get Eclipse file of editor input '" + part.getTitle() + "'");
+        () -> "[PlatformUtils#findInOtherEditors] Try get Eclipse file of editor input '" + part.getTitle() + "'");
       if (editorFile != null) {
         var editorSlFile = SonarLintUtils.adapt(editorFile, ISonarLintFile.class,
-          "[PlatformUtils#findInOtherEditors] Try get file of Eclipse file '" + editorFile.getName() + "'");
+          () -> "[PlatformUtils#findInOtherEditors] Try get file of Eclipse file '" + editorFile.getName() + "'");
         if (editorSlFile != null && editorSlFile.equals(file)) {
           return part;
         }
@@ -223,7 +223,7 @@ public final class PlatformUtils {
       if (input instanceof IFileEditorInput) {
         var file = ((IFileEditorInput) input).getFile();
         var slFile = SonarLintUtils.adapt(file, ISonarLintFile.class,
-          "[PlatformUtils#doIfSonarLintFileInEditor] Try get file of editor input '" + file.getName() + "'");
+          () -> "[PlatformUtils#doIfSonarLintFileInEditor] Try get file of editor input '" + file.getName() + "'");
 
         // We have to check the charset (and internally the encoding is also checked for XML files) here as well as
         // for unsupported charsets the Eclipse builtin editor already fails to open the file but will trigger the
@@ -263,7 +263,7 @@ public final class PlatformUtils {
     if (input instanceof IFileEditorInput) {
       var file = ((IFileEditorInput) input).getFile();
       var sonarFile = SonarLintUtils.adapt(file, ISonarLintFile.class,
-        "[PlatformUtils#collectOpenedFile] Try get file of editor input '" + file.getName() + "'");
+        () -> "[PlatformUtils#collectOpenedFile] Try get file of editor input '" + file.getName() + "'");
       if (sonarFile != null && (project == null || sonarFile.getProject().equals(project)) && filter.test(sonarFile)) {
         filesByProject.putIfAbsent(sonarFile.getProject(), new ArrayList<>());
         if (editor instanceof ITextEditor) {

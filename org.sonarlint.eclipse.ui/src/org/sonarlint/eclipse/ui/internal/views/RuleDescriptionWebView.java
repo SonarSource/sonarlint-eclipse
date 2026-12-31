@@ -145,7 +145,7 @@ public class RuleDescriptionWebView extends ViewPart implements ISelectionListen
 
     // Update project rule description asynchronous
     var slIssuable = SonarLintUtils.adapt(element.getResource(), ISonarLintIssuable.class,
-      "[RuleDescriptionWebView#showRuleDescription] Try get issueable from marker '" + element.toString() + "'");
+      () -> "[RuleDescriptionWebView#showRuleDescription] Try get issueable from marker '" + element.toString() + "'");
     if (slIssuable != null) {
       new DisplayProjectRuleDescriptionJob(slIssuable.getProject(), issueId, ruleDetailsPanel)
         .schedule();

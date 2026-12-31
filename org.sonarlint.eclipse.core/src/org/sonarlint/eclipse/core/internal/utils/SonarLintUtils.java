@@ -128,7 +128,7 @@ public class SonarLintUtils {
     }
     for (var file : files) {
       var slFile = SonarLintUtils.adapt(file, ISonarLintFile.class,
-        "[SonarLintUtils#findFileFromUri] Try find file from '" + file.getName() + "'");
+        () -> "[SonarLintUtils#findFileFromUri] Try find file from '" + file.getName() + "'");
       if (slFile != null) {
         return slFile;
       }
@@ -223,27 +223,24 @@ public class SonarLintUtils {
    *  Wrapper around {@link org.eclipse.core.runtime.Adapters#adapt(Object, Class)} in order to log debug information
    *  which we then can use when debugging / investigating issues. Tracing is used for checking when this does not
    *  succeed!
+   *
+   *  Failing to adapt is common and calling toString() on some elements (e.g. working sets) is expensive, therefore the
+   *  trace is only evaluated when the IDE-specific tracing is enabled.
    */
   @Nullable
   public static <T> T adapt(@Nullable Object sourceObject, Class<T> adapter, Supplier<String> trace) {
     if (sourceObject == null) {
-      SonarLintLogger.get().traceIdeMessage(trace.get());
+      SonarLintLogger.get().traceIdeMessage(trace);
       return null;
     }
 
     var adapted = Adapters.adapt(sourceObject, adapter);
     if (adapted == null) {
-      SonarLintLogger.get().traceIdeMessage(trace.get() + " -> '" + sourceObject + "' could not be adapted to '"
+      SonarLintLogger.get().traceIdeMessage(() -> trace.get() + " -> '" + sourceObject + "' could not be adapted to '"
         + adapter.getCanonicalName() + "'");
     }
 
     return adapted;
-  }
-
-  /** @see #adapt(Object, Class, Supplier) */
-  @Nullable
-  public static <T> T adapt(@Nullable Object sourceObject, Class<T> adapter, String trace) {
-    return adapt(sourceObject, adapter, () -> trace);
   }
 
   public static ISonarLintProject resolveProject(String configScopeId) throws ConfigScopeNotFoundException {
@@ -259,7 +256,7 @@ public class SonarLintUtils {
     var projectUri = URI.create(configScopeId);
     return Stream.of(ResourcesPlugin.getWorkspace().getRoot().findContainersForLocationURI(projectUri))
       .map(c -> adapt(c, ISonarLintProject.class,
-        "[SonarLintUtils#tryResolveProject] Try adapt configScopeId '" + configScopeId + "'"))
+        () -> "[SonarLintUtils#tryResolveProject] Try adapt configScopeId '" + configScopeId + "'"))
       .filter(Objects::nonNull)
       .findFirst();
   }

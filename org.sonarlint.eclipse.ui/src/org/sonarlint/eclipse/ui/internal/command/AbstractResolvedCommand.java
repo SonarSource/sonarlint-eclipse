@@ -93,7 +93,7 @@ public abstract class AbstractResolvedCommand extends AbstractIssueCommand imple
   @Nullable
   protected ISonarLintFile tryGetISonarLintFile(IMarker marker, String errorTitle, String errorMessage) {
     var slFile = SonarLintUtils.adapt(marker.getResource(), ISonarLintFile.class,
-      "[AbstractResolvedCommand#tryGetISonarLintFile] Try get file of marker '" + marker.toString() + "'");
+      () -> "[AbstractResolvedCommand#tryGetISonarLintFile] Try get file of marker '" + marker.toString() + "'");
     if (slFile == null) {
       currentWindow.getShell().getDisplay()
         .asyncExec(() -> MessageDialog.openError(currentWindow.getShell(), errorTitle, errorMessage));

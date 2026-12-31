@@ -79,7 +79,7 @@ public class MavenUtils {
    */
   public static boolean isPartOfHierarchy(ISonarLintProject project) {
     var iProject = SonarLintUtils.adapt(project.getResource(), IProject.class,
-      "[MavenUtils#isPartOfHierarchy] Try find Eclipse from '" + project.getName() + "'");
+      () -> "[MavenUtils#isPartOfHierarchy] Try find Eclipse from '" + project.getName() + "'");
     if (!M2eUtils.checkIfMavenProject(iProject)) {
       return false;
     }
@@ -116,7 +116,7 @@ public class MavenUtils {
     // the IDE side as isPartOfHierarchy(...) already made that adaption and the contract is to call it prior to
     // calling this method!
     var slProject = SonarLintUtils.adapt(project.getResource(), IProject.class,
-      "[MavenUtils#getRootProjectInWorkspace] Try find Eclipse from '" + project.getName() + "'");
+      () -> "[MavenUtils#getRootProjectInWorkspace] Try find Eclipse from '" + project.getName() + "'");
     var projectFacade = projectManager.create(slProject, null);
     if (projectFacade == null) {
       return null;
@@ -133,7 +133,7 @@ public class MavenUtils {
         rootProject.getVersion());
       if (rootProjectFacade != null) {
         return SonarLintUtils.adapt(rootProjectFacade.getProject(), ISonarLintProject.class,
-          "[MavenUtils#getRootProjectInWorkspace] Try get SonarLint project from '" + rootProjectFacade.getFinalName()
+          () -> "[MavenUtils#getRootProjectInWorkspace] Try get SonarLint project from '" + rootProjectFacade.getFinalName()
             + "'");
       }
     } catch (CoreException ex) {
@@ -152,7 +152,7 @@ public class MavenUtils {
     // the IDE side as isPartOfHierarchy(...) already made that adaption and the contract is to call it prior to
     // calling this method!
     var slProject = SonarLintUtils.adapt(project.getResource(), IProject.class,
-      "[MavenUtils#getProjectSubProjects] Try find Eclipse from '" + project.getName() + "'");
+      () -> "[MavenUtils#getProjectSubProjects] Try find Eclipse from '" + project.getName() + "'");
     var projectFacade = projectManager.create(slProject, null);
     if (projectFacade == null) {
       return modules;
@@ -164,7 +164,7 @@ public class MavenUtils {
         var mavenProject = mavenProjectFacade.getMavenProject(null);
         if (checkIfPossibleParentProject(mavenProject, parentProject)) {
           var possibleSlProject = SonarLintUtils.adapt(mavenProjectFacade.getProject(), ISonarLintProject.class,
-            "[MavenUtils#getProjectSubProjects] Try get SonarLint project from '" + mavenProject.getName() + "'");
+            () -> "[MavenUtils#getProjectSubProjects] Try get SonarLint project from '" + mavenProject.getName() + "'");
           if (possibleSlProject != null) {
             modules.add(possibleSlProject);
           }

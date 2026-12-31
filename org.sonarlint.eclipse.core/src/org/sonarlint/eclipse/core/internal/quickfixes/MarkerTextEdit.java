@@ -44,7 +44,7 @@ public class MarkerTextEdit {
   public boolean isValid() {
     return marker.exists()
       && SonarLintUtils.adapt(marker.getResource(), ISonarLintFile.class,
-        "[MarkerTextEdit#isValid] Try get file of marker '" + marker.toString() + "'") != null;
+        () -> "[MarkerTextEdit#isValid] Try get file of marker '" + marker.toString() + "'") != null;
   }
 
 }

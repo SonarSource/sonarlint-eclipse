@@ -152,7 +152,7 @@ public final class MarkerUtils {
    */
   public static FindingMatchingStatus getMatchingStatus(IMarker marker, @Nullable String markerServerKey) {
     var slFile = SonarLintUtils.adapt(marker.getResource(), ISonarLintFile.class,
-      "[MarkerUtils#getMatchingStatus] Try get file of marker '" + marker.toString() + "'");
+      () -> "[MarkerUtils#getMatchingStatus] Try get file of marker '" + marker.toString() + "'");
     if (slFile == null) {
       return FindingMatchingStatus.NOT_MATCHED;
     }

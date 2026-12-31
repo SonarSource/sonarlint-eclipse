@@ -40,7 +40,7 @@ import org.sonarlint.eclipse.ui.internal.SonarLintUiPlugin;
 public class SonarLintConsole extends MessageConsole implements IPropertyChangeListener {
 
   public static final String P_VERBOSE_OUTPUT = SonarLintGlobalConfiguration.PREF_VERBOSE_OUTPUT;
-  public static final String P_IDE_TRACING_OUTPUT = "ideSpecificTracing"; //$NON-NLS-1$
+  public static final String P_IDE_TRACING_OUTPUT = SonarLintGlobalConfiguration.PREF_IDE_TRACING_OUTPUT;
   public static final String P_SHOW_CONSOLE = "showConsole"; //$NON-NLS-1$
   public static final String P_SHOW_CONSOLE_NEVER = "never"; //$NON-NLS-1$
   public static final String P_SHOW_CONSOLE_ON_OUTPUT = "onOutput"; //$NON-NLS-1$
@@ -210,7 +210,7 @@ public class SonarLintConsole extends MessageConsole implements IPropertyChangeL
   }
 
   public static boolean showIdeSpecificTracing() {
-    return SonarLintUiPlugin.getDefault().getPreferenceStore().getBoolean(SonarLintConsole.P_IDE_TRACING_OUTPUT);
+    return SonarLintGlobalConfiguration.isIdeTracingEnabled();
   }
 
   @Override
