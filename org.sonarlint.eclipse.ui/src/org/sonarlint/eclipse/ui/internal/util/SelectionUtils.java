@@ -81,7 +81,7 @@ public final class SelectionUtils {
 
   private static void collectProjects(Set<ISonarLintProject> selectedProjects, Object elem, boolean onlyIfProjectSupportsFullAnalysis) {
     var container = SonarLintUtils.adapt(elem, ISonarLintProjectContainer.class,
-      () -> "[SelectionUtils#collectProjects] Try get container of object '" + elem.toString() + "'");
+      () -> "[SelectionUtils#collectProjects] Try get container of object '" + elem + "'");
     if (container != null) {
       selectedProjects.addAll(container.projects().stream()
         .filter(ISonarLintProject::isOpen)
@@ -90,7 +90,7 @@ public final class SelectionUtils {
       return;
     }
     var project = SonarLintUtils.adapt(elem, ISonarLintProject.class,
-      () -> "[SelectionUtils#collectProjects] Try get project of object '" + elem.toString() + "'");
+      () -> "[SelectionUtils#collectProjects] Try get project of object '" + elem + "'");
     if (project != null && project.isOpen() && (!onlyIfProjectSupportsFullAnalysis || project.supportsFullAnalysis())) {
       selectedProjects.add(project);
     }
@@ -116,7 +116,7 @@ public final class SelectionUtils {
   private static void collectFiles(Set<ISonarLintFile> selectedFiles, Object elem, boolean onlyIfProjectSupportsFullAnalysis) {
     // SLE-503 Start with the more specific to the more generic
     var file = SonarLintUtils.adapt(elem, ISonarLintFile.class,
-      () -> "[SelectionUtils#collectFiles] Try get file of object '" + elem.toString() + "'");
+      () -> "[SelectionUtils#collectFiles] Try get file of object '" + elem + "'");
 
     // We have to check the charset (and internally the encoding is also checked for XML files) here as well as
     // for unsupported charsets the manual (forced) analysis should also not start at all.
@@ -125,13 +125,13 @@ public final class SelectionUtils {
       return;
     }
     var project = SonarLintUtils.adapt(elem, ISonarLintProject.class,
-      () -> "[SelectionUtils#collectFiles] Try get project of object '" + elem.toString() + "'");
+      () -> "[SelectionUtils#collectFiles] Try get project of object '" + elem + "'");
     if (project != null && project.isOpen() && (!onlyIfProjectSupportsFullAnalysis || project.supportsFullAnalysis())) {
       selectedFiles.addAll(project.files());
       return;
     }
     var container = SonarLintUtils.adapt(elem, ISonarLintProjectContainer.class,
-      () -> "[SelectionUtils#collectFiles] Try get container of object '" + elem.toString() + "'");
+      () -> "[SelectionUtils#collectFiles] Try get container of object '" + elem + "'");
     if (container != null) {
       container.projects().stream()
         .filter(ISonarLintProject::isOpen)
@@ -162,7 +162,7 @@ public final class SelectionUtils {
 
   private static void processElement(List<IMarker> selectedSonarMarkers, Object elem) throws CoreException {
     var marker = SonarLintUtils.adapt(elem, IMarker.class,
-      () -> "[SelectionUtils#processElement] Try get marker of object '" + elem.toString() + "'");
+      () -> "[SelectionUtils#processElement] Try get marker of object '" + elem + "'");
     if (marker != null && isSonarLintMarker(marker)) {
       selectedSonarMarkers.add(marker);
     }

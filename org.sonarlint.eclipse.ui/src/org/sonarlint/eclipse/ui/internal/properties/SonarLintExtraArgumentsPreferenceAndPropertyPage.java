@@ -436,7 +436,7 @@ public class SonarLintExtraArgumentsPreferenceAndPropertyPage extends AbstractLi
   private ISonarLintProject getProject() {
     return SonarLintUtils.adapt(getElement(), ISonarLintProject.class,
       () -> "[SonarLintExtraArgumentsPreferenceAndPropertyPage#getProject] Try get project of preference page '"
-        + getElement().toString() + "'");
+        + getElement() + "'");
   }
 
   @Nullable

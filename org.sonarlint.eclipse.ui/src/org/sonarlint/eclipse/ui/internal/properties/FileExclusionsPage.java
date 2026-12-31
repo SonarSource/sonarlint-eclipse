@@ -308,7 +308,7 @@ public class FileExclusionsPage extends AbstractListPropertyPage implements IWor
   @Nullable
   private ISonarLintProject getProject() {
     return SonarLintUtils.adapt(getElement(), ISonarLintProject.class,
-      () -> "[FileExclusionsPage#getProject] Try get project of preference page '" + getElement().toString() + "'");
+      () -> "[FileExclusionsPage#getProject] Try get project of preference page '" + getElement() + "'");
   }
 
   @Override

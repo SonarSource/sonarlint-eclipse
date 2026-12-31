@@ -73,7 +73,7 @@ public class SonarLintProjectPropertyPage extends PropertyPage {
 
   public ISonarLintProject getProject() {
     return SonarLintUtils.adapt(getElement(), ISonarLintProject.class,
-      () -> "[SonarLintProjectPropertyPage#getProject] Try get project of preference page '" + getElement().toString() + "'");
+      () -> "[SonarLintProjectPropertyPage#getProject] Try get project of preference page '" + getElement() + "'");
   }
 
   public SonarLintProjectConfiguration getProjectConfig() {
