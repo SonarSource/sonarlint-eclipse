@@ -42,13 +42,13 @@ public class DefaultSonarLintProjectContainerAdapterFactory implements IAdapterF
       var result = new ArrayList<ISonarLintProject>();
       for (var elem : workingSet.getElements()) {
         var project = SonarLintUtils.adapt(elem, ISonarLintProject.class,
-          "[DefaultSonarLintProjectContainer#projects] Try get project of working set '" + elem + "'");
+          () -> "[DefaultSonarLintProjectContainer#projects] Try get project of working set '" + elem + "'");
         if (project != null) {
           result.add(project);
           continue;
         }
         var container = SonarLintUtils.adapt(elem, ISonarLintProjectContainer.class,
-          "[DefaultSonarLintProjectContainer#projects] Try get container of working set '" + elem + "'");
+          () -> "[DefaultSonarLintProjectContainer#projects] Try get container of working set '" + elem + "'");
         if (container != null) {
           result.addAll(container.projects());
         }

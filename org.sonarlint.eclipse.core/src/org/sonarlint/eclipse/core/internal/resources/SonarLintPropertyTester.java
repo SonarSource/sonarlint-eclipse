@@ -94,12 +94,12 @@ public class SonarLintPropertyTester extends PropertyTester {
     }
     if (receiver instanceof IAdaptable) {
       var project = SonarLintUtils.adapt(receiver, ISonarLintProject.class,
-        "[SonarLintPropertyTester#getProject] Try get project of object '" + receiver + "'");
+        () -> "[SonarLintPropertyTester#getProject] Try get project of object '" + receiver + "'");
       if (project != null) {
         return project;
       }
       var file = SonarLintUtils.adapt(receiver, ISonarLintFile.class,
-        "[SonarLintPropertyTester#getProject] Try get file of object '" + receiver + "'");
+        () -> "[SonarLintPropertyTester#getProject] Try get file of object '" + receiver + "'");
       if (file != null) {
         return file.getProject();
       }

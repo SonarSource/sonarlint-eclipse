@@ -204,7 +204,7 @@ public class FileSystemSynchronizer implements IResourceChangeListener {
     }
 
     var slFile = SonarLintUtils.adapt(res, ISonarLintFile.class,
-      "[FileSystemSynchronizer#visitDeltaPostChange] Try get file from event '" + res + "' (added/changed)");
+      () -> "[FileSystemSynchronizer#visitDeltaPostChange] Try get file from event '" + res + "' (added/changed)");
     if (slFile == null) {
       // Whatever happened here, try to dig deeper. If nothing is there, then okey - if there is, we can check anyway
       // and care in the next iteration of this method with the child element.

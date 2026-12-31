@@ -65,7 +65,7 @@ public class ConfigScopeSynchronizer implements IResourceChangeListener {
       projectsToAdd.forEach(p -> SonarLintProjectConfigurationManager.registerPreferenceChangeListenerForBindingProperties(p, this::projectPreferencesChanged));
     } else if (event.getType() == IResourceChangeEvent.PRE_CLOSE) {
       var project = SonarLintUtils.adapt(event.getResource(), ISonarLintProject.class,
-        "[ConfigScopeSynchronizer#resourceChanged] Try get SonarLint project from event '" + event.getResource()
+        () -> "[ConfigScopeSynchronizer#resourceChanged] Try get SonarLint project from event '" + event.getResource()
           + "' (pre close)");
       if (project != null) {
         SonarLintLogger.get().debug("Project about to be closed: " + project.getName());
@@ -76,7 +76,7 @@ public class ConfigScopeSynchronizer implements IResourceChangeListener {
       }
     } else if (event.getType() == IResourceChangeEvent.PRE_DELETE) {
       var project = SonarLintUtils.adapt(event.getResource(), ISonarLintProject.class,
-        "[ConfigScopeSynchronizer#resourceChanged] Try get SonarLint project from event '" + event.getResource()
+        () -> "[ConfigScopeSynchronizer#resourceChanged] Try get SonarLint project from event '" + event.getResource()
           + "' (pre delete)");
       if (project != null) {
         SonarLintLogger.get().debug("Project about to be deleted: " + project.getName());
@@ -91,7 +91,7 @@ public class ConfigScopeSynchronizer implements IResourceChangeListener {
   private static boolean visitDeltaPostChange(IResourceDelta delta, List<ISonarLintProject> projectsToAdd) {
     if ((delta.getFlags() & IResourceDelta.OPEN) != 0) {
       var project = SonarLintUtils.adapt(delta.getResource(), ISonarLintProject.class,
-        "[ConfigScopeSynchronizer#resourceChanged] Try get SonarLint project from event '"
+        () -> "[ConfigScopeSynchronizer#resourceChanged] Try get SonarLint project from event '"
           + delta.getResource() + "' (post change / opened)");
       if (project != null && project.isOpen()) {
         SonarLintLogger.get().debug("Project opened: " + project.getName());

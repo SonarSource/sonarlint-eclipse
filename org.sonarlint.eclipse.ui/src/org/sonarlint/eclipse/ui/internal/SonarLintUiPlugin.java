@@ -144,14 +144,14 @@ public class SonarLintUiPlugin extends AbstractUIPlugin {
 
     @Override
     public void traceIdeMessage(@Nullable String msg) {
-      if (PlatformUI.isWorkbenchRunning()) {
+      if (SonarLintConsole.showIdeSpecificTracing() && PlatformUI.isWorkbenchRunning()) {
         doAsyncInUiThread(() -> getSonarConsole().traceIdeMessage(msg));
       }
     }
 
     @Override
     public void traceIdeMessage(@Nullable String msg, Throwable t) {
-      if (PlatformUI.isWorkbenchRunning()) {
+      if (SonarLintConsole.showIdeSpecificTracing() && PlatformUI.isWorkbenchRunning()) {
         doAsyncInUiThread(() -> getSonarConsole().traceIdeMessage(msg, t));
       }
     }

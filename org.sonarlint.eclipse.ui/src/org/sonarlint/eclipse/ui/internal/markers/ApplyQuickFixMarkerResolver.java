@@ -65,7 +65,7 @@ public class ApplyQuickFixMarkerResolver extends SortableMarkerResolver {
   @Override
   public void run(IMarker marker) {
     var file = SonarLintUtils.adapt(marker.getResource(), ISonarLintFile.class,
-      "[ApplyQuickFixMarkerResolver#run] Try get file of marker '" + marker.toString() + "'");
+      () -> "[ApplyQuickFixMarkerResolver#run] Try get file of marker '" + marker.toString() + "'");
     if (file == null) {
       return;
     }

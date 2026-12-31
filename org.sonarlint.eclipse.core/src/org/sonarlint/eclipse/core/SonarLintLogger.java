@@ -21,8 +21,10 @@ package org.sonarlint.eclipse.core;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 import org.eclipse.jdt.annotation.Nullable;
 import org.sonarlint.eclipse.core.internal.LogListener;
+import org.sonarlint.eclipse.core.internal.preferences.SonarLintGlobalConfiguration;
 
 public class SonarLintLogger {
   private static final SonarLintLogger instance = new SonarLintLogger();
@@ -75,6 +77,13 @@ public class SonarLintLogger {
   public void debug(String msg, Throwable t) {
     for (var listener : logListeners) {
       listener.debug(msg, t);
+    }
+  }
+
+  /** To be used when the message is costly to build: it is only evaluated when the IDE-specific tracing is enabled. */
+  public void traceIdeMessage(Supplier<String> msg) {
+    if (SonarLintGlobalConfiguration.isIdeTracingEnabled()) {
+      traceIdeMessage(msg.get());
     }
   }
 

@@ -49,7 +49,7 @@ public class ConfigScopeIdCacheCleaner implements IResourceChangeListener {
   private static boolean visitDelta(IResourceDelta delta) {
     if ((delta.getFlags() & IResourceDelta.OPEN) != 0) {
       var project = SonarLintUtils.adapt(delta.getResource(), ISonarLintProject.class,
-        "[DefaultSonarLintProjectAdapterCacheCleaner#visitDelta] Try get project of event '" + delta.getResource()
+        () -> "[DefaultSonarLintProjectAdapterCacheCleaner#visitDelta] Try get project of event '" + delta.getResource()
           + "'");
       if (project != null && (!project.isOpen())) {
         var configScopeId = ConfigScopeSynchronizer.getConfigScopeId(project);

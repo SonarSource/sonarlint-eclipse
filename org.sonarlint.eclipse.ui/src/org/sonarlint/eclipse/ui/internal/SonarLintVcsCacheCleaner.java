@@ -44,7 +44,7 @@ public class SonarLintVcsCacheCleaner implements IResourceChangeListener {
   private static boolean visitDelta(IResourceDelta delta) {
     if ((delta.getFlags() & IResourceDelta.OPEN) != 0) {
       var project = SonarLintUtils.adapt(delta.getResource(), ISonarLintProject.class,
-        "[SonarLintVcsCacheCleaner#visitDelta] Try get project of event '" + delta.getResource() + "'");
+        () -> "[SonarLintVcsCacheCleaner#visitDelta] Try get project of event '" + delta.getResource() + "'");
       if (project != null && (!project.isOpen())) {
         VcsService.projectClosed(project);
       }

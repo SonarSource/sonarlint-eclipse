@@ -44,7 +44,7 @@ public class DefaultSonarLintProjectsProvider implements ISonarLintProjectsProvi
       .filter(prj -> !isTechnicalProject(prj.getName()))
       .filter(IProject::isAccessible)
       .map(p -> SonarLintUtils.adapt(p, ISonarLintProject.class,
-        "[DefaultSonarLintProjectsProvider#get] Try get project of Eclipse project '" + p.getName() + "'"))
+        () -> "[DefaultSonarLintProjectsProvider#get] Try get project of Eclipse project '" + p.getName() + "'"))
       .filter(not(Objects::isNull))
       .collect(Collectors.toList());
   }

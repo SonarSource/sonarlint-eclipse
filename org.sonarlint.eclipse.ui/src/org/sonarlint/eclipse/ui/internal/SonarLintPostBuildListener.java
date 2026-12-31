@@ -119,20 +119,20 @@ public class SonarLintPostBuildListener implements IResourceChangeListener {
     }
 
     var resourceSonarLintProject = SonarLintUtils.adapt(delta.getResource().getProject(), ISonarLintProject.class,
-      "[SonarLintPostBuildListener#visitDelta] Try get project of Eclipse project '"
+      () -> "[SonarLintPostBuildListener#visitDelta] Try get project of Eclipse project '"
         + delta.getResource().getProject() + "'");
     if (resourceSonarLintProject != null && !SonarLintUtils.isSonarLintFileCandidate(delta.getResource())) {
       return false;
     }
 
     var sonarLintProject = SonarLintUtils.adapt(delta.getResource(), ISonarLintProject.class,
-      "[SonarLintPostBuildListener#visitDelta] Try get project of resource '" + delta.getResource() + "'");
+      () -> "[SonarLintPostBuildListener#visitDelta] Try get project of resource '" + delta.getResource() + "'");
     if (sonarLintProject != null) {
       return SonarLintCorePlugin.loadConfig(sonarLintProject).isAutoEnabled();
     }
 
     var sonarLintFile = SonarLintUtils.adapt(delta.getResource(), ISonarLintFile.class,
-      "[SonarLintPostBuildListener#visitDelta] Try get file of resource '" + delta.getResource() + "'");
+      () -> "[SonarLintPostBuildListener#visitDelta] Try get file of resource '" + delta.getResource() + "'");
     if (sonarLintFile != null && (isChanged(delta) || isAdded(delta))) {
       changedFiles.add(sonarLintFile);
       return true;

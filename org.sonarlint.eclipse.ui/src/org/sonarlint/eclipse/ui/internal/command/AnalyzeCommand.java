@@ -184,7 +184,7 @@ public class AnalyzeCommand extends AbstractHandler {
       var doc = ((ITextEditor) activeEditor).getDocumentProvider().getDocument(activeEditor.getEditorInput());
       var file = ((IFileEditorInput) input).getFile();
       var sonarLintFile = SonarLintUtils.adapt(file, ISonarLintFile.class,
-        "[AnalyzeCommand#findEditedFile] Try get file of editor input '" + file + "'");
+        () -> "[AnalyzeCommand#findEditedFile] Try get file of editor input '" + file + "'");
       return sonarLintFile != null ? new FileWithDocument(sonarLintFile, doc) : null;
     }
     return null;

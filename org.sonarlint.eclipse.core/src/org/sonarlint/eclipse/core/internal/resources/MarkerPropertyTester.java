@@ -34,13 +34,13 @@ public class MarkerPropertyTester extends PropertyTester {
   @Override
   public boolean test(Object receiver, String property, Object[] args, @Nullable Object expectedValue) {
     var marker = SonarLintUtils.adapt(receiver, IMarker.class,
-      "[MarkerPropertyTester#test] Try get marker of object '" + receiver + "'");
+      () -> "[MarkerPropertyTester#test] Try get marker of object '" + receiver + "'");
     if (marker == null) {
       return false;
     }
 
     var sonarLintFile = SonarLintUtils.adapt(marker.getResource(), ISonarLintFile.class,
-      "[MarkerPropertyTester#test] Try to get file of marker '" + marker.toString() + "'");
+      () -> "[MarkerPropertyTester#test] Try to get file of marker '" + marker.toString() + "'");
     if (sonarLintFile == null) {
       return false;
     }
