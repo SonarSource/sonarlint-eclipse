@@ -28,7 +28,7 @@ jobs:
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
-          version: 2025.9.12
+          version: 2026.12.20
 
       - uses: SonarSource/ci-github-actions/config-maven@a88aa8950b8a65d649977deb9d16101fb5e9d967 # 2.11.0
         env:
@@ -55,7 +55,7 @@ jobs:
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
-          version: 2025.9.12
+          version: 2026.12.20
 
       - name: Setup Maven Toolchains
         shell: bash
@@ -106,7 +106,7 @@ jobs:
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
-          version: 2025.9.12
+          version: 2026.12.20
 
       - name: Install Validate Dependencies
         shell: bash
@@ -222,7 +222,7 @@ jobs:
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
           export_path: "false"
-          version: 2025.9.12
+          version: 2026.12.20
 
       - name: Select Java ${{ matrix.JAVA_VERSION }}
         run: mise use java@${{ matrix.JAVA_VERSION }}
@@ -419,7 +419,7 @@ jobs:
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
-          version: 2025.9.12
+          version: 2026.12.20
 
       - name: Install UI deps (Xvfb, metacity, ffmpeg)
         shell: bash
@@ -574,7 +574,7 @@ jobs:
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
-          version: 2025.9.12
+          version: 2026.12.20
 
       - name: Install UI deps (Xvfb, metacity, ffmpeg)
         shell: bash
@@ -724,7 +724,7 @@ jobs:
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
-          version: 2025.9.12
+          version: 2026.12.20
 
       - name: Install UI deps (Xvfb, metacity, ffmpeg)
         shell: bash
@@ -867,7 +867,7 @@ jobs:
 
       - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
-          version: 2025.9.12
+          version: 2026.12.20
 
       - name: Setup Maven Toolchains (JDK 11/17/21/25)
         shell: bash
